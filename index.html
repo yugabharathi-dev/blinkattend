@@ -3128,6 +3128,39 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&document.getElementB
 initFirebase();
 // Close fb config on outside click
 document.getElementById('fbConfigPanel').addEventListener('click',function(e){if(e.target===this)closeFbConfig();});
+
+// ══ DEMO ══ Only while FIREBASE_URL is not set: sample students and quick sign-in buttons
+function fillDemo(){
+  const people=[['STU001','Demo Student',86],['STU002','Arun Kumar',93],['STU003','Divya S',81],['STU004','Karthik Raja',62],['STU005','Meena L',90]];
+  people.forEach(([id,name])=>{ students[id]={...students.STU001,...students[id],name,pass:'student-demo',registeredBy:'TCH001',registeredByName:'Demo Teacher'}; });
+  if(!attendance.length){
+    const now=new Date(), p=n=>String(n).padStart(2,'0');
+    for(let back=28;back>=0;back--){
+      const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()-back), day=WEEK[(d.getDay()+6)%7];
+      getActiveSubs('TCH001').forEach((sub,j)=>{
+        const c=parseClassTime(sub.time);
+        if(!c||!parseDays(sub.days).includes(day)) return;
+        const [h,m]=c.end.split(':').map(Number), end=new Date(d.getFullYear(),d.getMonth(),d.getDate(),h,m);
+        if(end>now) return;
+        people.forEach(([id,name,rate],i)=>{
+          const present=(back*37+j*53+i*29)%100<rate, at=new Date(end-(present?40-i*2:0)*60000), hh=at.getHours();
+          attendance.unshift({studentId:id,name,status:present?'Present':'Absent',subjectId:sub.id,subjectName:sub.name,subjectCode:sub.code,subjectTime:sub.time,
+            markedBy:present?'Face-Recognition':'Auto-Absent',source:present?'face-recognition':'auto-absent',
+            timestamp:`${p(at.getDate())}/${p(at.getMonth()+1)}/${at.getFullYear()}, ${p(hh%12||12)}:${p(at.getMinutes())}:00 ${hh<12?'AM':'PM'}`});
+        });
+      });
+    }
+  }
+  save();
+  const box=document.createElement('div');
+  box.id='demoBox'; box.style.marginTop='1.4rem';
+  box.innerHTML='<div class="sec-subtitle" style="margin-bottom:.6rem;">This is a demo with sample data. Sign in as:</div><div style="display:flex;gap:.6rem;flex-wrap:wrap;">'+
+    [['student','STU001','student-demo','Student'],['teacher','TCH001','teacher-demo','Teacher'],['admin',ADMIN.id,ADMIN.pass,'Admin']]
+      .map(([r,i,w,l])=>`<button type="button" class="act-btn" onclick="demoLogin('${r}','${i}','${w}')">${l} demo</button>`).join('')+'</div>';
+  document.getElementById('teacherRegLink').after(box);
+}
+function demoLogin(r,id,pass){ setTab(r); document.getElementById('loginId').value=id; document.getElementById('loginPass').value=pass; doLogin(); }
+if(!cloudSet()) fillDemo();
 </script>
 </body>
 </html>

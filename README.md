@@ -5,6 +5,10 @@
 Press a button, look at the camera, blink. The attendance appears on the web
 dashboard right away. Holding up a photo does not work, because a photo cannot blink.
 
+### ▶ [Open the live demo](https://bharathi-stck.github.io/blinkattend/)
+
+The demo shows the dashboard with sample data. The camera part runs on your own computer.
+
 `ESP32` `Python` `OpenCV` `Firebase` `JavaScript`
 
 ![Teacher page with today's classes and the latest attendance](docs/teacher-today.png)
@@ -112,9 +116,9 @@ flowchart LR
 
 No Firebase, Python or ESP32 needed.
 
-1. On this page, choose **Code → Download ZIP** and extract it.
-2. Open `index.html` in Chrome or Edge.
-3. Sign in with a sample account:
+1. Open the [live demo](https://bharathi-stck.github.io/blinkattend/), or download this project
+   (**Code → Download ZIP**) and open `index.html`.
+2. Press **Student demo**, **Teacher demo** or **Admin demo**, or sign in yourself:
 
 | Role | ID | Password |
 |---|---|---|
@@ -122,7 +126,7 @@ No Firebase, Python or ESP32 needed.
 | Student | `STU001` | `student-demo` |
 | Admin | `ADMIN` | `admin-demo` |
 
-The page says **Offline** and keeps the data in your browser only. Sign in as the
+The page says **Offline** and keeps the sample data in your browser only. Sign in as the
 teacher, open **Attendance** and use **Mark by hand** to see how it works.
 
 | Attendance and leave days | Student page |

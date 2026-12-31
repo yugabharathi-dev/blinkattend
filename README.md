@@ -9,6 +9,12 @@ dashboard right away. Holding up a photo does not work, because a photo cannot b
 
 The demo shows the dashboard with sample data. The camera part runs on your own computer.
 
+### 🎬 [Watch the full video (2 minutes, with sound)](https://bharathi-stck.github.io/blinkattend/docs/demo.mp4)
+
+[![Demo video: from starting the server to the student's phone](docs/demo-cover.jpg)](https://bharathi-stck.github.io/blinkattend/docs/demo.mp4)
+
+The 3D and camera scenes are animations. The teacher and student screens are the real app with sample data.
+
 `ESP32` `Python` `OpenCV` `Firebase` `JavaScript`
 
 ![Teacher page with today's classes and the latest attendance](docs/teacher-today.png)

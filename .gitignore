@@ -1,0 +1,15 @@
+# Secret key of the Firebase project. Never upload.
+serviceAccount.json
+*serviceAccount*.json
+.env
+
+# Students' faces are private
+known_faces/
+removed_faces/
+face_cache.json
+
+# Made by Python
+__pycache__/
+*.pyc
+.venv/
+venv/

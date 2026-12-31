@@ -1,0 +1,3133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="theme-color" content="#14213d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="BlinkAttend">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="application-name" content="BlinkAttend">
+<link rel="manifest" href="data:application/json,{
+  %22name%22:%22BlinkAttend%22,
+  %22short_name%22:%22BlinkAttend%22,
+  %22description%22:%22Automatic Attendance System%22,
+  %22start_url%22:%22.%22,
+  %22display%22:%22standalone%22,
+  %22background_color%22:%22%23f3f5f9%22,
+  %22theme_color%22:%22%2314213d%22,
+  %22orientation%22:%22portrait%22,
+  %22icons%22:[{%22src%22:%22data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='100' fill='%2314213d'/%3E%3Cpath d='M256 80L432 176V336L256 432L80 336V176L256 80Z' stroke='%2322d3ee' stroke-width='16' fill='none' opacity='.5'/%3E%3Cpath d='M256 128L384 200V312L256 384L128 312V200L256 128Z' stroke='%2322d3ee' stroke-width='12' fill='none'/%3E%3Ccircle cx='256' cy='256' r='50' fill='%2322d3ee'/%3E%3C/svg%3E%22,%22sizes%22:%22512x512%22,%22type%22:%22image/svg+xml%22,%22purpose%22:%22any maskable%22}]}">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BlinkAttend – Automatic Attendance System</title>
+<style>
+:root{
+  --navy:#14213d;
+  --g1:#2347c5;--g1d:#1b389d;--g1l:#eaf0ff;
+  --g3:#15803d;--g3l:#e7f6ec;
+  --danger:#c62828;--dangerl:#fdecec;
+  --warn:#a15c07;--warnl:#fff4dc;
+  --bg:#f3f5f9;--s1:#fff;--s2:#f7f9fc;--s3:#e8edf5;
+  --text:#17202f;--text2:#46536a;--dim:#5f6c82;
+  --bd:#dfe5ee;--bd2:#c3ccda;
+  --r:12px;
+  --font:'Segoe UI Variable Text','Segoe UI',system-ui,-apple-system,Roboto,'Helvetica Neue',Arial,sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:var(--font);font-size:15px;line-height:1.5;background:var(--bg);color:var(--text);min-height:100vh;}
+button{font-family:inherit;}
+h1,h2,h3{line-height:1.25;letter-spacing:-.01em;}
+:focus-visible{outline:2px solid var(--g1);outline-offset:2px;}
+.i{width:18px;height:18px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+.mono{font-variant-numeric:tabular-nums;}
+.muted{color:var(--dim);}
+.empty{color:var(--dim);text-align:center;padding:2rem 1rem;font-size:.9rem;}
+
+/* ── SCREENS ── */
+.screen{display:none;min-height:100vh;}
+.screen.active{display:flex;flex-direction:column;}
+
+/* ── LOGIN ── */
+#loginScreen.active{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);}
+.login-brand{background:var(--navy);color:#fff;padding:3rem clamp(2rem,5vw,5rem);display:flex;flex-direction:column;justify-content:center;}
+.brand{display:flex;align-items:center;gap:.6rem;font-weight:700;font-size:1.05rem;letter-spacing:-.01em;}
+.brand svg{width:30px;height:30px;}
+.login-brand h1{font-size:clamp(1.8rem,3.4vw,2.7rem);margin:2.2rem 0 .8rem;max-width:15ch;text-wrap:balance;}
+.login-brand>p{color:#c2cce0;max-width:44ch;}
+.login-steps{list-style:none;margin-top:2.4rem;display:grid;gap:1.1rem;max-width:44ch;}
+.login-steps li{display:flex;gap:.9rem;align-items:flex-start;color:#c2cce0;font-size:.92rem;}
+.login-steps .i{width:22px;height:22px;color:#8fb0ff;margin-top:.1rem;}
+.login-steps b{display:block;color:#fff;font-weight:600;}
+.login-side{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2rem 1.25rem;background:var(--s1);}
+.login-card{width:100%;max-width:370px;}
+.login-card .brand{display:none;margin-bottom:1.6rem;}
+.login-card h2{font-size:1.5rem;}
+.login-card h2+p{color:var(--dim);margin:.2rem 0 1.4rem;}
+.tab-row{display:flex;background:var(--s3);border-radius:10px;padding:4px;margin-bottom:1.3rem;gap:4px;}
+.tab-btn{flex:1;min-height:40px;border-radius:7px;border:none;background:transparent;color:var(--text2);font-size:.9rem;font-weight:600;cursor:pointer;}
+.tab-btn:hover{color:var(--text);}
+.tab-btn[class*=active-]{background:var(--s1);color:var(--g1);box-shadow:0 1px 3px rgba(20,33,61,.16);}
+.pass-wrap{position:relative;}
+.pass-wrap input{padding-right:3rem;}
+.pass-wrap button{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:36px;height:36px;border:none;background:none;color:var(--dim);cursor:pointer;display:grid;place-items:center;border-radius:7px;}
+#teacherRegLink{display:none;text-align:center;margin-top:1.1rem;color:var(--dim);font-size:.9rem;}
+.link{background:none;border:none;color:var(--g1);font-weight:600;font-size:inherit;cursor:pointer;padding:.2rem;}
+.link:hover{text-decoration:underline;}
+
+/* ── FORMS ── */
+.form-group{margin-bottom:1rem;}
+label{display:block;font-size:.85rem;font-weight:600;color:var(--text2);margin-bottom:.35rem;}
+label small{font-weight:400;color:var(--dim);}
+input,select,textarea{width:100%;min-height:42px;padding:.55rem .75rem;border-radius:8px;border:1px solid var(--bd2);background:var(--s1);color:var(--text);font-family:inherit;font-size:.95rem;}
+input:focus,select:focus{outline:none;border-color:var(--g1);box-shadow:0 0 0 3px rgba(35,71,197,.16);}
+input::placeholder{color:#7d899c;}
+input:disabled{background:var(--s3);color:var(--dim);}
+.reg-grid,.subject-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 1rem;}
+.full{grid-column:1/-1;}
+.error-msg{color:var(--danger);font-size:.9rem;margin-top:.9rem;display:none;padding:.6rem .8rem;background:var(--dangerl);border-radius:8px;}
+.note{font-size:.88rem;color:var(--text2);background:var(--s2);border:1px solid var(--bd);border-radius:8px;padding:.75rem .9rem;}
+.note ol,.note ul{margin:.3rem 0 0 1.1rem;}
+
+/* ── BUTTONS ── */
+.btn{width:100%;min-height:42px;padding:.55rem 1rem;border-radius:8px;font-weight:600;font-size:.95rem;border:1px solid transparent;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:.45rem;transition:background .15s,border-color .15s;}
+.btn:disabled{opacity:.6;cursor:wait;}
+.btn-green,.btn-cyan,.btn-indigo{background:var(--g1);color:#fff;}
+.btn-green:hover,.btn-cyan:hover,.btn-indigo:hover{background:var(--g1d);}
+.btn-red{background:var(--danger);color:#fff;}
+.btn-red:hover{background:#a51f1f;}
+.btn-ghost{background:var(--s1);color:var(--text);border-color:var(--bd2);}
+.btn-ghost:hover{background:var(--s2);border-color:var(--dim);}
+.btn.sm{width:auto;min-height:38px;padding:.4rem .85rem;font-size:.88rem;}
+.act-btn{min-height:36px;padding:.3rem .7rem;border-radius:8px;border:1px solid var(--bd2);background:var(--s1);color:var(--text2);font-size:.85rem;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:.35rem;white-space:nowrap;}
+.act-btn .i{width:16px;height:16px;}
+.act-btn:hover{border-color:var(--g1);color:var(--g1);}
+.act-btn.danger:hover{border-color:var(--danger);color:var(--danger);}
+.acts{display:flex;gap:.4rem;justify-content:flex-end;}
+
+/* ── APP SHELL ── */
+.shell.active{display:grid;grid-template-columns:232px minmax(0,1fr);}
+.side{background:var(--navy);color:#fff;position:sticky;top:0;height:100vh;padding:1.2rem .8rem;display:flex;flex-direction:column;}
+.side .brand{padding:.2rem .6rem 1.4rem;}
+.side nav{display:grid;gap:.2rem;}
+.nav-btn{display:flex;align-items:center;gap:.7rem;width:100%;min-height:42px;padding:0 .75rem;border:none;border-radius:8px;background:none;color:#c2cce0;font-size:.93rem;font-weight:500;cursor:pointer;text-align:left;}
+.nav-btn:hover{background:rgba(255,255,255,.07);color:#fff;}
+.nav-btn.active{background:rgba(255,255,255,.14);color:#fff;font-weight:600;}
+.side .nav-btn:focus-visible{outline-color:#fff;}
+.main{min-width:0;}
+.topbar{background:var(--s1);border-bottom:1px solid var(--bd);padding:.7rem clamp(1rem,3vw,2rem);min-height:64px;display:flex;align-items:center;justify-content:space-between;gap:1rem;position:sticky;top:0;z-index:20;}
+.topbar .brand svg{width:28px;height:28px;}
+.topbar-title{font-size:1.15rem;font-weight:700;line-height:1.2;}
+.topbar-date{font-size:.82rem;color:var(--dim);}
+.topbar-right{display:flex;align-items:center;gap:.6rem;}
+.logout-btn{min-height:36px;padding:0 .8rem;border-radius:8px;border:1px solid var(--bd2);background:var(--s1);color:var(--text2);font-size:.87rem;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:.4rem;white-space:nowrap;}
+.logout-btn:hover{border-color:var(--danger);color:var(--danger);}
+.t-avatar{border:none;cursor:pointer;padding:0;}
+.ava,.t-avatar{width:38px;height:38px;border-radius:50%;overflow:hidden;flex-shrink:0;display:grid;place-items:center;background:var(--g1l);color:var(--g1);font-weight:700;font-size:.95rem;}
+.ava img,.t-avatar img,.photo-circle img,.tpanel-photo img{width:100%;height:100%;object-fit:cover;display:block;}
+.fb-status{display:inline-flex;align-items:center;gap:.4rem;font-size:.82rem;font-weight:600;padding:0 .7rem;min-height:32px;border-radius:99px;border:1px solid var(--bd);background:var(--s1);white-space:nowrap;}
+button.fb-status{cursor:pointer;}
+.fb-dot{width:8px;height:8px;border-radius:50%;background:currentColor;}
+.fb-status.connected{color:var(--g3);}.fb-status.disconnected{color:var(--danger);}.fb-status.connecting{color:var(--warn);}
+.body-wrap{padding:1.5rem clamp(1rem,3vw,2rem) 3rem;max-width:1180px;}
+.view{display:none;}
+.view.active{display:grid;gap:1.2rem;grid-template-columns:minmax(0,1fr);}
+.two-col{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:1.2rem;align-items:start;}
+
+/* ── CARDS ── */
+.sec{background:var(--s1);border:1px solid var(--bd);border-radius:var(--r);padding:1.25rem;min-width:0;}
+.sec-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;flex-wrap:wrap;gap:.7rem;}
+.sec-title{font-size:1.05rem;font-weight:700;}
+.sec-subtitle{color:var(--dim);font-size:.88rem;}
+.sec-head input{width:240px;}
+.stats-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem;}
+.stat-card{background:var(--s1);border:1px solid var(--bd);border-radius:var(--r);padding:1rem 1.2rem;}
+.stat-lbl{font-size:.88rem;color:var(--text2);}
+.stat-val{font-size:1.9rem;font-weight:700;line-height:1.25;}
+.stat-sub{font-size:.82rem;color:var(--dim);}
+
+/* rows used on every list */
+.row{display:flex;align-items:center;gap:.8rem;padding:.7rem 0;border-top:1px solid var(--bd);width:100%;}
+.row:first-child{border-top:none;padding-top:0;}
+.row:last-child{padding-bottom:0;}
+.row>.grow{flex:1;min-width:0;}
+.row-t{font-weight:600;overflow-wrap:anywhere;}
+.row-s{font-size:.85rem;color:var(--dim);}
+button.row{background:none;border-left:none;border-right:none;border-bottom:none;font-size:inherit;color:inherit;text-align:left;cursor:pointer;}
+button.row:hover .row-t{color:var(--g1);}
+.row-time{width:76px;flex-shrink:0;font-size:.85rem;color:var(--text2);line-height:1.35;}
+
+/* ── TABLE ── */
+.table-wrap{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;}
+th{padding:.55rem .75rem;text-align:left;font-size:.82rem;color:var(--dim);font-weight:600;border-bottom:1px solid var(--bd2);white-space:nowrap;}
+td{padding:.65rem .75rem;border-bottom:1px solid var(--bd);font-size:.92rem;color:var(--text2);}
+tbody tr:last-child td{border-bottom:none;}
+tr:hover td{background:var(--s2);}
+.who{display:flex;align-items:center;gap:.7rem;}
+.who b{display:block;color:var(--text);font-weight:600;}
+.who small,td small{color:var(--dim);font-size:.82rem;display:block;}
+.filters{display:grid;grid-template-columns:1.4fr 1fr .8fr .9fr auto;gap:.6rem;margin-bottom:1rem;}
+
+.pill{display:inline-flex;align-items:center;gap:.3rem;padding:.1rem .6rem;border-radius:99px;font-size:.82rem;font-weight:600;white-space:nowrap;background:var(--s3);color:var(--text2);}
+.pill .i{width:14px;height:14px;stroke-width:2.4;}
+.pill.present,.pill.safe{background:var(--g3l);color:var(--g3);}
+.pill.absent,.pill.low{background:var(--dangerl);color:var(--danger);}
+.pill.warn{background:var(--warnl);color:var(--warn);}
+.pill.now{background:var(--g1l);color:var(--g1);}
+
+/* attendance meter, 75% mark */
+.meter{position:relative;height:8px;border-radius:4px;background:var(--s3);margin:.5rem 0 .4rem;}
+.meter i{display:block;height:100%;border-radius:4px;background:var(--g3);}
+.meter.warn i{background:#d98a0b;}.meter.low i{background:var(--danger);}
+.meter::after{content:'';position:absolute;left:75%;top:-3px;bottom:-3px;width:2px;background:var(--text);}
+.meter.mini{width:88px;margin:.2rem 0 0;height:6px;}
+.meter-key{font-size:.82rem;color:var(--dim);display:inline-flex;align-items:center;gap:.4rem;}
+.meter-key::before{content:'';width:2px;height:12px;background:var(--text);}
+.sub-head{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;}
+.sub-head b{font-weight:600;overflow-wrap:anywhere;}
+.sub-pct{font-size:1.15rem;font-weight:700;}
+.sub-foot{display:flex;justify-content:space-between;gap:.8rem;flex-wrap:wrap;font-size:.85rem;color:var(--dim);}
+.sub-item{padding:1rem 0;border-top:1px solid var(--bd);}
+.sub-item:first-child{border-top:none;padding-top:0;}
+.sub-item:last-child{padding-bottom:0;}
+
+/* ── PHOTO UPLOAD ── */
+.photo-upload-row{display:flex;align-items:center;gap:1rem;margin-bottom:1.2rem;}
+.photo-wrap{position:relative;flex-shrink:0;cursor:pointer;}
+.photo-circle{width:76px;height:76px;border-radius:50%;overflow:hidden;border:1px solid var(--bd2);display:grid;place-items:center;background:var(--g1l);font-size:1.6rem;font-weight:700;color:var(--g1);}
+.photo-circle .i{width:26px;height:26px;}
+.photo-edit-btn{position:absolute;bottom:-2px;right:-2px;width:28px;height:28px;border-radius:50%;background:var(--g1);color:#fff;border:2px solid var(--s1);display:grid;place-items:center;}
+.photo-edit-btn .i{width:13px;height:13px;}
+.photo-upload-row p{font-weight:600;}
+.photo-upload-row small{color:var(--dim);font-size:.85rem;}
+
+/* ── SUBJECT FORM ── */
+.time-pick{display:flex;gap:.35rem;align-items:center;}
+.time-pick select{flex:1;min-width:0;padding:.5rem .4rem;}
+.day-pick{display:flex;flex-wrap:wrap;gap:.4rem;}
+.day-pick .act-btn.on{background:var(--g1);border-color:var(--g1);color:#fff;}
+.sem-tabs{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:.7rem;}
+.chip{min-height:36px;padding:0 .9rem;border-radius:99px;border:1px solid var(--bd2);background:var(--s1);color:var(--text2);font-size:.88rem;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:.4rem;white-space:nowrap;}
+.chip.on{background:var(--g1);border-color:var(--g1);color:#fff;}
+.tt-drop{display:block;width:100%;border:1.5px dashed var(--bd2);border-radius:10px;padding:1.6rem 1rem;text-align:center;cursor:pointer;background:var(--s2);color:var(--text2);font-size:.9rem;}
+.tt-drop:hover{border-color:var(--g1);color:var(--g1);}
+.tt-drop .i{width:28px;height:28px;margin-bottom:.3rem;}
+.tt-drop b{display:block;}
+.tt-drop img{width:100%;max-height:240px;object-fit:contain;display:block;}
+
+/* ── STUDENT ── */
+.page{width:100%;max-width:1080px;margin:0 auto;padding:1.4rem clamp(1rem,3vw,2rem) 3rem;display:grid;gap:1.2rem;grid-template-columns:minmax(0,1fr);}
+.page.narrow{max-width:800px;}
+.stu-hero{display:flex;align-items:center;gap:1.2rem;flex-wrap:wrap;}
+.stu-hero .grow{flex:1;min-width:200px;}
+.stu-hero h1{font-size:1.45rem;}
+.sh-photo{width:76px;height:76px;border-radius:12px;overflow:hidden;flex-shrink:0;background:var(--g1l);color:var(--g1);display:grid;place-items:center;font-size:1.8rem;font-weight:700;}
+.sh-photo img{width:100%;height:100%;object-fit:cover;}
+.stu-total{text-align:right;}
+.stu-total b{display:block;font-size:2.1rem;line-height:1.15;}
+.quick{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+.quick button{display:flex;align-items:center;gap:.9rem;padding:1rem 1.1rem;background:var(--s1);border:1px solid var(--bd);border-radius:var(--r);cursor:pointer;text-align:left;font-size:.95rem;color:var(--text);}
+.quick button:hover{border-color:var(--g1);}
+.quick button>.i:first-child{width:24px;height:24px;color:var(--g1);}
+.quick span{flex:1;}.quick b{display:block;}.quick small{color:var(--dim);font-size:.85rem;}
+.info{display:grid;grid-template-columns:minmax(110px,auto) minmax(0,1fr);gap:.55rem 1rem;font-size:.92rem;}
+.info dt{color:var(--dim);}
+.info dd{overflow-wrap:anywhere;}
+
+/* ── ATTENDANCE PAGES ── */
+.att-back-btn{border:none;background:none;color:var(--text);font-size:1rem;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:.5rem;min-height:40px;}
+.att-back-btn:hover{color:var(--g1);}
+.att-tabs{display:flex;gap:.2rem;border-bottom:1px solid var(--bd2);overflow:auto hidden;}
+.att-tab{padding:.65rem 1rem;font-size:.93rem;font-weight:600;color:var(--dim);cursor:pointer;border:none;background:none;border-bottom:3px solid transparent;white-space:nowrap;}
+.att-tab:hover{color:var(--text);}
+.att-tab.active{color:var(--g1);border-bottom-color:var(--g1);}
+.att-tab-content{display:none;}
+.att-tab-content.active{display:block;}
+.sem-bar:empty{display:none;}
+.sem-bar{display:flex;gap:.4rem;overflow-x:auto;}
+
+/* ── MODALS ── */
+.modal-overlay,.tpanel-overlay,.fb-config-panel{position:fixed;inset:0;background:rgba(20,33,61,.5);z-index:100;display:none;align-items:center;justify-content:center;padding:1rem;}
+.tpanel-overlay{z-index:90;align-items:stretch;justify-content:flex-end;padding:0;}
+.fb-config-panel{z-index:200;}
+.modal-overlay.open,.tpanel-overlay.open,.fb-config-panel.open{display:flex;}
+.modal,.fb-config-box{background:var(--s1);border-radius:14px;padding:1.5rem;width:100%;max-width:520px;max-height:92vh;overflow-y:auto;box-shadow:0 20px 50px rgba(20,33,61,.3);}
+.modal-title{font-size:1.2rem;font-weight:700;margin-bottom:1rem;}
+.modal-btns{display:flex;gap:.6rem;margin-top:1.3rem;}
+.tpanel{background:var(--s1);width:100%;max-width:360px;padding:1.5rem;overflow-y:auto;}
+.tpanel-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.4rem;}
+.tpanel-photo{width:92px;height:92px;border-radius:50%;overflow:hidden;margin:0 auto .7rem;display:grid;place-items:center;background:var(--g1l);font-size:2rem;font-weight:700;color:var(--g1);}
+.tpanel-head2{text-align:center;padding-bottom:1.2rem;margin-bottom:1.2rem;border-bottom:1px solid var(--bd);}
+.tpanel-name{font-size:1.15rem;font-weight:700;}
+.tpanel-id{color:var(--dim);font-size:.9rem;}
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+.d-lbl{font-size:.82rem;color:var(--dim);}
+.d-val{font-size:.95rem;overflow-wrap:anywhere;}
+.crop-container{position:relative;width:100%;height:300px;background:#0b1222;border-radius:10px;overflow:hidden;touch-action:none;}
+.crop-img-wrap{position:absolute;transform-origin:0 0;}
+.crop-img-wrap img{display:block;max-width:none;}
+.crop-box{position:absolute;border:2px solid #fff;box-shadow:0 0 0 9999px rgba(0,0,0,.6);cursor:move;touch-action:none;}
+.crop-handle{position:absolute;width:16px;height:16px;background:#fff;border:2px solid var(--g1);border-radius:3px;}
+.crop-handle.tl{top:-8px;left:-8px;cursor:nwse-resize;}
+.crop-handle.tr{top:-8px;right:-8px;cursor:nesw-resize;}
+.crop-handle.bl{bottom:-8px;left:-8px;cursor:nesw-resize;}
+.crop-handle.br{bottom:-8px;right:-8px;cursor:nwse-resize;}
+.crop-hint{text-align:center;font-size:.85rem;color:var(--dim);margin-top:.6rem;}
+.del-name-box{background:var(--s2);border:1px solid var(--bd);border-radius:10px;padding:.8rem 1rem;margin:.9rem 0;}
+.del-name-box .dn-name{font-weight:700;font-size:1.05rem;overflow-wrap:anywhere;}
+.del-name-box div{font-size:.88rem;color:var(--dim);}
+.del-name-box .dn-name{color:var(--text);}
+.warn-box{background:var(--warnl);color:#6f3f04;border-radius:8px;padding:.7rem .9rem;font-size:.9rem;}
+.otp-boxes{display:flex;gap:.5rem;justify-content:center;margin:.8rem 0;}
+.otp-box{width:46px;height:52px;padding:0;font-size:1.4rem;font-weight:700;text-align:center;}
+.otp-line{display:flex;justify-content:space-between;font-size:.88rem;color:var(--dim);}
+.otp-line a{color:var(--g1);font-weight:600;cursor:pointer;}
+.otp-line a.disabled{color:var(--dim);pointer-events:none;}
+#demoOtpHint{text-align:center;margin:1rem 0;}
+#demoOtpHint strong{display:block;font-size:1.3rem;letter-spacing:.2em;}
+.treg-wrap{width:100%;max-width:640px;margin:0 auto;padding:2rem 1rem 3rem;}
+.treg-wrap h1{font-size:1.5rem;margin:1.4rem 0 .2rem;}
+
+/* ── TOASTS / INSTALL ── */
+#toast,.fb-scan-toast,#installBanner{position:fixed;left:50%;z-index:300;opacity:0;visibility:hidden;transform:translate(-50%,16px);transition:transform .2s,opacity .2s,visibility .2s;}
+#toast.show,.fb-scan-toast.show,#installBanner.show{opacity:1;visibility:visible;transform:translate(-50%,0);}
+#toast{bottom:1.5rem;padding:.75rem 1.1rem;border-radius:10px;font-weight:600;font-size:.92rem;background:var(--navy);color:#fff;width:max-content;max-width:min(420px,calc(100vw - 2rem));box-shadow:0 8px 24px rgba(20,33,61,.3);}
+#toast.toast-err{background:var(--danger);}
+.fb-scan-toast{top:76px;background:var(--s1);border:1px solid var(--bd2);padding:.7rem 1rem;border-radius:10px;font-weight:600;font-size:.92rem;box-shadow:0 8px 24px rgba(20,33,61,.2);display:flex;align-items:center;gap:.6rem;width:max-content;max-width:calc(100vw - 2rem);pointer-events:none;}
+#installBanner{bottom:1.2rem;background:var(--s1);border:1px solid var(--bd2);border-radius:12px;padding:.9rem 1rem;display:flex;align-items:center;gap:.8rem;box-shadow:0 8px 24px rgba(20,33,61,.2);width:calc(100% - 2rem);max-width:420px;}
+#installBanner .ib-text{flex:1;font-size:.88rem;}
+#installBanner strong{display:block;}
+
+/* ── SMALLER SCREENS ── */
+@media(max-width:1000px){
+  .stats-row{grid-template-columns:1fr 1fr;}
+  .two-col{grid-template-columns:minmax(0,1fr);}
+  .filters{grid-template-columns:1fr 1fr;}
+}
+@media(max-width:820px){
+  #loginScreen.active{grid-template-columns:minmax(0,1fr);}
+  .login-brand{display:none;}
+  .login-card .brand{display:flex;}
+  .shell.active{display:block;}
+  .side{position:fixed;inset:auto 0 0 0;height:auto;padding:.3rem .3rem calc(.3rem + env(safe-area-inset-bottom));z-index:50;}
+  .side .brand{display:none;}
+  .side nav{display:flex;gap:0;}
+  .nav-btn{flex:1;min-width:0;flex-direction:column;justify-content:center;gap:.15rem;min-height:54px;padding:0;font-size:.75rem;text-align:center;}
+  .nav-btn .i{width:21px;height:21px;}
+  .shell .body-wrap{padding-bottom:6.5rem;}
+  .shell~#toast,#toast{bottom:5.2rem;}
+  #installBanner{bottom:5.2rem;}
+}
+@media(max-width:640px){
+  .topbar{padding:.6rem 1rem;}
+  .logout-btn span,.shell .fb-status span+span{display:none;}
+  .logout-btn{padding:0 .6rem;}
+  .shell .fb-status{padding:0 .55rem;}
+  .topbar-right{gap:.45rem;}
+  .sec{padding:1rem;}
+  .stats-row{gap:.7rem;}
+  .stat-card{padding:.8rem .9rem;}
+  .stat-val{font-size:1.6rem;}
+  .sec-head input{width:100%;}
+  .stu-total{text-align:left;width:100%;border-top:1px solid var(--bd);padding-top:.8rem;}
+  .quick{grid-template-columns:1fr;gap:.7rem;}
+  /* table rows become cards: no sideways scrolling */
+  .stack thead{display:none;}
+  .stack tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.5rem .8rem;align-items:center;padding:.8rem 0;border-bottom:1px solid var(--bd);}
+  .stack tr:last-child{border-bottom:none;}
+  .stack td{border:none;padding:0;}
+  .stack td[colspan]{grid-column:1/-1;}
+  .stack .hide-sm{display:none;}
+  .stack .r{text-align:right;}
+  .stack tr:hover td{background:none;}
+  .stack .when{grid-column:1/-1;order:3;font-size:.85rem;color:var(--dim);margin-top:-.4rem;}
+  .stack .what{grid-column:1/-1;order:2;}
+  .stack:has(.fix) .when{grid-column:1;margin-top:0;}
+  .stack .fix{order:4;}
+  .stack:has(.fix) td:nth-child(4){justify-self:end;}
+  .filters .btn{grid-column:1/-1;}
+}
+@media(max-width:480px){
+  .reg-grid,.subject-form-grid{grid-template-columns:minmax(0,1fr);}
+  .otp-box{width:42px;}
+  .att-tab{flex:1;padding:.65rem .4rem;}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;}}
+</style>
+</head>
+<body>
+
+<!-- ════ ICONS ════ -->
+<svg style="display:none">
+  <symbol id="i-logo" viewBox="0 0 32 32"><path d="M16 3L28 9.7v12.6L16 29 4 22.300V9.700z" fill="none" stroke="#6f97ff" stroke-width="2.200" stroke-linejoin="round"/><path d="M10.800 16.400l3.600 3.600 7-7.400" fill="none" stroke="currentColor" stroke-width="2.800" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 9.500V21h14V9.500M10 21v-6h4v6"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c0-3.600 2.900-6 6.500-6s6.500 2.400 6.500 6M16 4.800a3.500 3.500 0 010 6.400M18 14.500c2.200.8 3.500 2.900 3.500 5.500"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5a2 2 0 012-2h14v15H6a2 2 0 00-2 2zM4 20a1.500 1.500 0 002 1h14v-3"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="17" rx="2"/><path d="M9 2.500h6v3H9zM8.500 13l2.300 2.300 4.700-4.800"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3.500" y="5" width="17" height="16" rx="2"/><path d="M3.500 10h17M8 2.500V7M16 2.500V7"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20h16M7 20v-7M12 20V5M17 20v-10"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+  <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a1 1 0 01-1-1V4a1 1 0 011-1h4M15 16.500l4.500-4.500L15 7.500M19 12H9"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20l1-4.500L16 4.500l3.500 3.500L8.500 19z"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6.500 7l1 13h9l1-13M10.500 11v5M13.500 11v5"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7.500 11l4.500 4.500 4.500-4.500M4 20h16"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 7.500h3.500L9 5h6l1.500 2.500H20a1 1 0 011 1V18a1 1 0 01-1 1H4a1 1 0 01-1-1V8.500a1 1 0 011-1z"/><circle cx="12" cy="13" r="3.500"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M20 12H4M10 6l-6 6 6 6"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-press" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></symbol>
+</svg>
+
+<!-- ════ LOGIN ════ -->
+<div id="loginScreen" class="screen active">
+  <div class="login-brand">
+    <div class="brand"><svg><use href="#i-logo"/></svg>BlinkAttend</div>
+    <h1>Attendance that takes itself</h1>
+    <p>Automatic attendance system for the classroom, using face recognition.</p>
+    <ul class="login-steps">
+      <li><svg class="i"><use href="#i-press"/></svg><div><b>Press the button</b>The class button switches the camera on.</div></li>
+      <li><svg class="i"><use href="#i-camera"/></svg><div><b>Look at the camera and blink</b>Each student is recognised by face.</div></li>
+      <li><svg class="i"><use href="#i-list"/></svg><div><b>Attendance is saved</b>Teachers and students see it here right away.</div></li>
+    </ul>
+  </div>
+  <div class="login-side">
+    <div class="login-card">
+      <div class="brand"><svg><use href="#i-logo"/></svg>BlinkAttend</div>
+      <h2>Sign in</h2>
+      <p>Choose who you are, then enter your ID.</p>
+      <div class="tab-row">
+        <button class="tab-btn active-student" onclick="setTab('student')">Student</button>
+        <button class="tab-btn" onclick="setTab('teacher')">Teacher</button>
+        <button class="tab-btn" onclick="setTab('admin')">Admin</button>
+      </div>
+      <div class="form-group">
+        <label id="idLabel" for="loginId">Student ID</label>
+        <input type="text" id="loginId" autocomplete="username" placeholder="Enter your ID" oninput="this.value=this.value.replace(/\s/g,'')"/>
+      </div>
+      <div class="form-group">
+        <label for="loginPass">Password</label>
+        <div class="pass-wrap">
+          <input type="password" id="loginPass" autocomplete="current-password" placeholder="Enter your password"
+            onkeydown="if(event.key===' ')event.preventDefault();"
+            oninput="this.value=this.value.replace(/\s/g,'')"/>
+          <button type="button" id="passEye" aria-label="Show password" aria-pressed="false" onclick="togglePass()"><svg class="i"><use href="#i-eye"/></svg></button>
+        </div>
+      </div>
+      <button class="btn btn-green" id="loginBtn" onclick="doLogin()">Sign in</button>
+      <div class="error-msg" id="loginErr" role="alert"></div>
+      <div id="teacherRegLink">New teacher? <button class="link" onclick="showTeacherRegForm()">Create an account</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ TEACHER REGISTER ════ -->
+<div id="teacherRegScreen" class="screen">
+  <div class="treg-wrap">
+    <button class="att-back-btn" onclick="backToLogin()"><svg class="i"><use href="#i-back"/></svg>Back to sign in</button>
+    <h1>Create a teacher account</h1>
+    <p class="muted" style="margin-bottom:1.2rem;">Fields marked * are required.</p>
+    <div class="sec">
+      <div class="photo-upload-row">
+        <div class="photo-wrap" onclick="triggerCrop('tRegPhoto','tRegPhotoBase64','tRegPhotoCircle')">
+          <div class="photo-circle" id="tRegPhotoCircle"><svg class="i"><use href="#i-camera"/></svg></div>
+          <div class="photo-edit-btn"><svg class="i"><use href="#i-edit"/></svg></div>
+        </div>
+        <input type="file" id="tRegPhoto" accept="image/*" style="display:none" onchange="loadCropImage(this,'tRegPhotoBase64','tRegPhotoCircle')"/>
+        <div><p>Profile photo</p><small>Click the circle to upload and crop</small></div>
+      </div>
+      <div class="reg-grid">
+        <div class="form-group"><label for="tRegName">Full name *</label><input type="text" id="tRegName" placeholder="e.g. Ramesh Kumar"/></div>
+        <div class="form-group"><label for="tRegId">Teacher ID *</label><input type="text" id="tRegId" placeholder="e.g. TCH003" oninput="this.value=this.value.replace(/\s/g,'').toUpperCase()"/></div>
+        <div class="form-group"><label for="tRegPhone">Phone number * <small>(verified by OTP)</small></label>
+          <input type="tel" id="tRegPhone" placeholder="10-digit number" maxlength="10" oninput="this.value=this.value.replace(/\D/g,'').slice(0,10)"/></div>
+        <div class="form-group"><label for="tRegDept">Department *</label><input type="text" id="tRegDept" placeholder="e.g. CSE"/></div>
+        <div class="form-group"><label for="tRegDob">Date of birth</label><input type="date" id="tRegDob"/></div>
+        <div class="form-group"><label for="tRegGender">Gender</label>
+          <select id="tRegGender"><option value="">Select</option><option>Male</option><option>Female</option><option>Other</option></select></div>
+        <div class="form-group full"><label for="tRegAddress">Address</label><input type="text" id="tRegAddress" placeholder="Street, area"/></div>
+        <div class="form-group"><label for="tRegCity">City</label><input type="text" id="tRegCity" placeholder="Chennai"/></div>
+        <div class="form-group"><label for="tRegState">State</label><input type="text" id="tRegState" placeholder="Tamil Nadu"/></div>
+        <div class="form-group"><label for="tRegPass">Password *</label>
+          <input type="password" id="tRegPass" placeholder="At least 4 characters" onkeydown="if(event.key===' ')event.preventDefault();" oninput="this.value=this.value.replace(/\s/g,'')"/></div>
+        <div class="form-group"><label for="tRegPass2">Confirm password *</label>
+          <input type="password" id="tRegPass2" placeholder="Enter it again" onkeydown="if(event.key===' ')event.preventDefault();" oninput="this.value=this.value.replace(/\s/g,'')"/></div>
+      </div>
+      <div id="tRegStep1"><button class="btn btn-cyan" onclick="sendOtpForTeacher()">Send OTP</button></div>
+      <div id="tRegStep2" style="display:none;">
+        <p style="margin-bottom:.8rem;"><span class="pill safe"><svg class="i"><use href="#i-check"/></svg>Phone verified</span></p>
+        <button class="btn btn-cyan" onclick="registerTeacher()">Create account</button>
+      </div>
+      <div class="error-msg" id="tRegErr" role="alert"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ ADMIN SCREEN ════ -->
+<div id="adminScreen" class="screen shell">
+  <aside class="side">
+    <div class="brand"><svg><use href="#i-logo"/></svg>BlinkAttend</div>
+    <nav aria-label="Admin menu">
+      <button class="nav-btn active" data-go="home" onclick="goView('adminScreen','home')"><svg class="i"><use href="#i-home"/></svg>Overview</button>
+      <button class="nav-btn" data-go="teachers" onclick="goView('adminScreen','teachers')"><svg class="i"><use href="#i-book"/></svg>Teachers</button>
+      <button class="nav-btn" data-go="students" onclick="goView('adminScreen','students')"><svg class="i"><use href="#i-users"/></svg>Students</button>
+      <button class="nav-btn" data-go="settings" onclick="goView('adminScreen','settings')"><svg class="i"><use href="#i-settings"/></svg>Settings</button>
+    </nav>
+  </aside>
+  <div class="main">
+    <header class="topbar">
+      <div><div class="topbar-title">Overview</div><div class="topbar-date"></div></div>
+      <div class="topbar-right">
+        <button class="fb-status disconnected" onclick="openFbConfig()" title="Firebase connection"><span class="fb-dot"></span><span class="fb-text">Offline</span></button>
+        <button class="logout-btn" onclick="logout()" aria-label="Sign out"><svg class="i"><use href="#i-logout"/></svg><span>Sign out</span></button>
+      </div>
+    </header>
+    <div class="body-wrap">
+      <section class="view active" data-view="home">
+        <div class="stats-row">
+          <div class="stat-card"><div class="stat-lbl">Students</div><div class="stat-val" id="aStatStudents">0</div></div>
+          <div class="stat-card"><div class="stat-lbl">Teachers</div><div class="stat-val" id="aStatTeachers">0</div></div>
+          <div class="stat-card"><div class="stat-lbl">Students present today</div><div class="stat-val" id="aStatPresent">0</div></div>
+          <div class="stat-card"><div class="stat-lbl">Attendance records</div><div class="stat-val" id="aStatRecords">0</div></div>
+        </div>
+        <div class="two-col">
+          <div class="sec"><div class="sec-head"><div class="sec-title">Latest attendance</div></div><div id="adminRecent"></div></div>
+          <div class="sec"><div class="sec-head"><div><div class="sec-title">Below 75%</div><div class="sec-subtitle">Lowest attendance first</div></div></div><div id="adminLow"></div></div>
+        </div>
+      </section>
+
+      <section class="view" data-view="teachers">
+        <div class="sec" id="adminTeachersSec">
+          <div class="sec-head">
+            <div><div class="sec-title">All teachers</div><div class="sec-subtitle">Click a teacher to see their students</div></div>
+            <input type="search" id="adminSearchTeacher" aria-label="Search teachers" placeholder="Search name, ID or department" oninput="refreshAdminView()"/>
+          </div>
+          <div id="adminTeacherCards"></div>
+        </div>
+      </section>
+
+      <section class="view" data-view="students">
+        <div class="sec">
+          <div class="sec-head">
+            <div><div class="sec-title">All students</div><div class="sec-subtitle">Click a student to see full attendance</div></div>
+            <input type="search" id="adminSearchStudent" aria-label="Search students" placeholder="Search name, ID or department" oninput="refreshAdminView()"/>
+          </div>
+          <div class="table-wrap"><table class="stack">
+            <thead><tr><th>Student</th><th>Department</th><th>Teacher</th><th>Attendance</th><th></th></tr></thead>
+            <tbody id="adminStudentTable"></tbody>
+          </table></div>
+        </div>
+      </section>
+
+      <section class="view" data-view="settings">
+        <div class="sec" id="smsConfigSec" style="max-width:680px;">
+          <div class="sec-head">
+            <div><div class="sec-title">SMS for teacher sign-up</div><div class="sec-subtitle">Sends the OTP to a new teacher's phone, using Fast2SMS</div></div>
+            <span class="pill warn" id="smsStatusBadge">Demo mode</span>
+          </div>
+          <div class="note" style="margin-bottom:1rem;">Without a key, the OTP is shown on screen (demo mode). To send real SMS:
+            <ol><li>Sign up at <b>fast2sms.com</b></li><li>Open Dashboard, then Dev API, and copy your key</li><li>Paste it here and save</li></ol></div>
+          <div class="form-group"><label for="smsApiKeyInput">Fast2SMS API key</label><input type="password" id="smsApiKeyInput" autocomplete="off" placeholder="Paste your key"/></div>
+          <div style="display:flex;gap:.6rem;"><button class="btn btn-cyan sm" onclick="saveSmsApiKey()">Save key</button><button class="btn btn-ghost sm" onclick="testSmsKey()">Test key</button></div>
+          <div id="smsKeyStatus" style="margin-top:.8rem;font-size:.9rem;"></div>
+          <p class="muted" style="font-size:.85rem;margin-top:.8rem;">The key is saved in this browser only.</p>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<!-- ════ TEACHER SCREEN ════ -->
+<div id="teacherScreen" class="screen shell">
+  <aside class="side">
+    <div class="brand"><svg><use href="#i-logo"/></svg>BlinkAttend</div>
+    <nav aria-label="Teacher menu">
+      <button class="nav-btn active" data-go="home" onclick="goView('teacherScreen','home')"><svg class="i"><use href="#i-home"/></svg>Today</button>
+      <button class="nav-btn" data-go="attendance" onclick="goView('teacherScreen','attendance')"><svg class="i"><use href="#i-list"/></svg>Attendance</button>
+      <button class="nav-btn" data-go="students" onclick="goView('teacherScreen','students')"><svg class="i"><use href="#i-users"/></svg>Students</button>
+      <button class="nav-btn" data-go="subjects" onclick="goView('teacherScreen','subjects')"><svg class="i"><use href="#i-book"/></svg>Subjects</button>
+    </nav>
+  </aside>
+  <div class="main">
+    <header class="topbar">
+      <div><div class="topbar-title">Today</div><div class="topbar-date"></div></div>
+      <div class="topbar-right">
+        <span class="fb-status disconnected"><span class="fb-dot"></span><span class="fb-text">Offline</span></span>
+        <button class="t-avatar" id="teacherTopAvatar" onclick="openTeacherProfile()" title="My profile" aria-label="My profile">T</button>
+        <button class="logout-btn" onclick="logout()" aria-label="Sign out"><svg class="i"><use href="#i-logout"/></svg><span>Sign out</span></button>
+      </div>
+    </header>
+    <div class="body-wrap">
+
+      <!-- Today -->
+      <section class="view active" data-view="home">
+        <div class="stats-row">
+          <div class="stat-card"><div class="stat-lbl">My students</div><div class="stat-val" id="tStatStudents">0</div></div>
+          <div class="stat-card"><div class="stat-lbl">Students present today</div><div class="stat-val" id="tStatPresent">0</div></div>
+          <div class="stat-card"><div class="stat-lbl">Absent marks today</div><div class="stat-val" id="tStatAbsent">0</div></div>
+          <div class="stat-card"><div class="stat-lbl">Students below 75%</div><div class="stat-val" id="tStatLow">0</div></div>
+        </div>
+        <div class="two-col">
+          <div class="sec">
+            <div class="sec-head"><div class="sec-title">Today's classes</div><button class="btn btn-ghost sm" onclick="goView('teacherScreen','subjects')">Edit subjects</button></div>
+            <div id="tTodayClasses"></div>
+          </div>
+          <div class="sec">
+            <div class="sec-head"><div><div class="sec-title">Below 75%</div><div class="sec-subtitle">Lowest attendance first</div></div></div>
+            <div id="tLowList"></div>
+          </div>
+        </div>
+        <div class="sec">
+          <div class="sec-head"><div class="sec-title">Latest attendance</div><button class="btn btn-ghost sm" onclick="goView('teacherScreen','attendance')">View all</button></div>
+          <div id="tRecent"></div>
+        </div>
+      </section>
+
+      <!-- Attendance -->
+      <section class="view" data-view="attendance">
+        <div class="sec">
+          <div class="sec-head"><div><div class="sec-title">Mark by hand</div><div class="sec-subtitle">For today. Marking again corrects the earlier entry.</div></div></div>
+          <div class="filters" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr));align-items:end;margin:0;">
+            <div><label for="simStudent">Student</label><select id="simStudent"></select></div>
+            <div><label for="simSubject">Subject</label><select id="simSubject"></select></div>
+            <div><label for="simStatus">Status</label><select id="simStatus"><option value="Present">Present</option><option value="Absent">Absent</option></select></div>
+            <button class="btn btn-cyan" onclick="simulateScan()">Save attendance</button>
+          </div>
+        </div>
+        <div class="sec">
+          <div class="sec-head"><div><div class="sec-title">Leave days</div><div class="sec-subtitle">Nobody is absent on a leave day. Absent marks already on that date are removed.</div></div></div>
+          <div class="filters" style="grid-template-columns:minmax(0,260px) auto;justify-content:start;align-items:end;">
+            <div><label for="leaveDate">Date</label><input type="date" id="leaveDate"/></div>
+            <button class="btn btn-cyan" onclick="addLeave()">Mark as leave</button>
+          </div>
+          <div id="leaveList"></div>
+        </div>
+        <div class="sec">
+          <div class="sec-head">
+            <div><div class="sec-title">Attendance log</div><div class="sec-subtitle" id="logCount"></div></div>
+            <button class="btn btn-ghost sm" onclick="exportCSV()"><svg class="i"><use href="#i-download"/></svg>Download for Excel</button>
+          </div>
+          <div class="filters">
+            <input type="search" id="logSearch" aria-label="Search student" placeholder="Search student name or ID" oninput="refreshLog()"/>
+            <select id="logSubject" aria-label="Subject" onchange="refreshLog()"><option value="">All subjects</option></select>
+            <select id="logStatus" aria-label="Status" onchange="refreshLog()"><option value="">Any status</option><option>Present</option><option>Absent</option></select>
+            <input type="date" id="logDate" aria-label="Date" onchange="refreshLog()"/>
+            <button class="btn btn-ghost" onclick="clearLogFilters()">Clear</button>
+          </div>
+          <div class="table-wrap"><table class="stack">
+            <thead><tr><th>Student</th><th>Subject</th><th>Marked at</th><th>Status</th><th></th></tr></thead>
+            <tbody id="teacherAttTable"></tbody>
+          </table></div>
+        </div>
+      </section>
+
+      <!-- Students -->
+      <section class="view" data-view="students">
+        <div class="sec" id="regSec" style="display:none;">
+          <div class="sec-head">
+            <div><div class="sec-title">Register a student</div><div class="sec-subtitle">All fields are needed. Face photos come in the next step.</div></div>
+            <button class="btn btn-ghost sm" onclick="showRegForm(false)">Close</button>
+          </div>
+          <div class="photo-upload-row">
+            <div class="photo-wrap" onclick="triggerCrop('regPhoto','regPhotoBase64','regPhotoCircle')">
+              <div class="photo-circle" id="regPhotoCircle"><svg class="i"><use href="#i-camera"/></svg></div>
+              <div class="photo-edit-btn"><svg class="i"><use href="#i-edit"/></svg></div>
+            </div>
+            <input type="file" id="regPhoto" accept="image/*" style="display:none" onchange="loadCropImage(this,'regPhotoBase64','regPhotoCircle')"/>
+            <div><p>Student photo</p><small>Click the circle to upload and crop. Optional.</small></div>
+          </div>
+          <div class="reg-grid">
+            <div class="form-group"><label for="regName">Full name</label><input type="text" id="regName" placeholder="e.g. Raj Kumar"/></div>
+            <div class="form-group"><label for="regId">Student ID</label><input type="text" id="regId" placeholder="e.g. STU001" oninput="this.value=this.value.replace(/\s/g,'').toUpperCase()"/></div>
+            <div class="form-group"><label for="regDept">Department</label><input type="text" id="regDept" placeholder="e.g. B.Tech CSE (IoT)"/></div>
+            <div class="form-group"><label for="regPass">Password <small>(student uses this to sign in)</small></label>
+              <input type="text" id="regPass" placeholder="At least 4 characters" onkeydown="if(event.key===' ')event.preventDefault();" oninput="this.value=this.value.replace(/\s/g,'')"/></div>
+            <div class="form-group"><label for="regDob">Date of birth</label><input type="date" id="regDob"/></div>
+            <div class="form-group"><label for="regGender">Gender</label>
+              <select id="regGender"><option value="">Select</option><option>Male</option><option>Female</option><option>Other</option></select></div>
+            <div class="form-group"><label for="regFather">Father's name</label><input type="text" id="regFather"/></div>
+            <div class="form-group"><label for="regMother">Mother's name</label><input type="text" id="regMother"/></div>
+            <div class="form-group full"><label for="regAddress">Address</label><input type="text" id="regAddress" placeholder="Door number, street, area"/></div>
+            <div class="form-group"><label for="regCity">City</label><input type="text" id="regCity" placeholder="Chennai"/></div>
+            <div class="form-group"><label for="regState">State</label><input type="text" id="regState" placeholder="Tamil Nadu"/></div>
+          </div>
+          <button class="btn btn-cyan sm" onclick="registerStudent()">Register student</button>
+          <div class="error-msg" id="regErr" role="alert"></div>
+        </div>
+
+        <div class="sec">
+          <div class="sec-head">
+            <div class="sec-title">My students</div>
+            <div style="display:flex;gap:.6rem;flex-wrap:wrap;">
+              <input type="search" id="searchStudent" aria-label="Search students" placeholder="Search name or ID" oninput="refreshTeacherView()"/>
+              <button class="btn btn-cyan sm" style="min-height:42px;" onclick="showRegForm(true)"><svg class="i"><use href="#i-plus"/></svg>Register student</button>
+            </div>
+          </div>
+          <div class="table-wrap"><table class="stack">
+            <thead><tr><th>Student</th><th>Department</th><th>Attendance</th><th></th></tr></thead>
+            <tbody id="teacherStudentTable"></tbody>
+          </table></div>
+        </div>
+      </section>
+
+      <!-- Subjects -->
+      <section class="view" data-view="subjects">
+        <div class="sec">
+          <div class="sec-head">
+            <div><div class="sec-title">Subjects</div><div class="sec-subtitle">Students see the active semester: <b id="activeSemLabel">—</b></div></div>
+            <button class="btn btn-ghost sm" onclick="openNewSemModal()"><svg class="i"><use href="#i-plus"/></svg>New semester</button>
+          </div>
+          <div class="sem-tabs" id="semTabsBar"></div>
+          <div class="added-subjects-list" id="teacherSubjectList" style="margin-top:1.1rem;"></div>
+        </div>
+        <div class="sec">
+          <div class="sec-head"><div><div class="sec-title" id="subFormTitle">Add a subject</div><div class="sec-subtitle">Attendance is counted by these times and days</div></div></div>
+          <div class="subject-form-grid">
+            <div class="form-group"><label for="subjectName">Subject name</label><input type="text" id="subjectName" placeholder="e.g. Data Structures"/></div>
+            <div class="form-group"><label for="subjectCode">Subject code <small>(optional)</small></label><input type="text" id="subjectCode" placeholder="e.g. CS301"/></div>
+            <div class="form-group"><label>Starts at</label><div class="time-pick" id="subjectStart"></div></div>
+            <div class="form-group"><label>Ends at</label><div class="time-pick" id="subjectEnd"></div></div>
+            <div class="form-group full"><label>Days</label><div class="day-pick" id="subjectDays"></div></div>
+          </div>
+          <div style="display:flex;gap:.6rem;flex-wrap:wrap;">
+            <button class="btn btn-cyan sm" onclick="addSubject()"><span><span id="addSubBtnText">Add to</span> <span id="addSubBtnSem">—</span></span></button>
+            <button class="btn btn-ghost sm" id="subCancelBtn" style="display:none;" onclick="setSubjectForm(null)">Cancel</button>
+          </div>
+        </div>
+        <div class="sec">
+          <div class="sec-head"><div><div class="sec-title">Timetable picture</div><div class="sec-subtitle">Shown to students as an image</div></div>
+            <button class="btn btn-ghost sm" onclick="removeTimetableImage()" id="ttRemoveBtn" style="display:none;"><svg class="i"><use href="#i-trash"/></svg>Remove</button></div>
+          <button class="tt-drop" id="ttUploadArea" onclick="document.getElementById('ttImageInput').click()"><div id="ttUploadPreview"></div></button>
+          <input type="file" id="ttImageInput" accept="image/*" style="display:none" onchange="openTtCropModal(this)"/>
+          <div id="ttUploadStatus" style="margin-top:.5rem;font-size:.88rem;"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<!-- Face Photos Modal -->
+<div class="modal-overlay" id="faceModal" style="z-index:110;">
+  <div class="modal" style="max-width:420px;" role="dialog" aria-label="Face photos">
+    <div class="modal-title" style="margin-bottom:.4rem;">Face photos</div>
+    <div class="row-t" id="faceModalName"></div>
+    <div class="row-s" id="faceModalId"></div>
+    <div id="faceModalStatus" style="font-weight:600;margin-top:1rem;"></div>
+    <div id="faceModalError" style="font-size:.9rem;color:var(--danger);"></div>
+    <div class="note" style="margin:1rem 0;"><b>For quick, sure recognition</b>
+      <ul><li>Add 3 photos: straight, slightly left, slightly right</li><li>Good light, only this student in the photo</li><li>Photos are checked while the face server runs and its camera is closed</li></ul></div>
+    <input type="file" id="faceFiles" accept="image/*" multiple style="display:none" onchange="uploadFacePhotos(this)"/>
+    <button class="btn btn-cyan" id="faceUploadBtn" onclick="document.getElementById('faceFiles').click()">Upload photos</button>
+    <div class="modal-btns" style="margin-top:.6rem;">
+      <button class="btn btn-ghost" onclick="clearFacePhotos()">Remove all</button>
+      <button class="btn btn-ghost" onclick="closeFaceModal()">Done</button>
+    </div>
+  </div>
+</div>
+
+<!-- New Semester Modal -->
+<div class="modal-overlay" id="newSemModal" style="z-index:110;">
+  <div class="modal" style="max-width:400px;" role="dialog" aria-label="New semester">
+    <div class="modal-title">New semester</div>
+    <div class="form-group"><label for="newSemName">Semester name</label><input type="text" id="newSemName" placeholder="e.g. Sem 4" oninput="updateSemPreview()"/></div>
+    <div id="semPreview" style="font-size:.9rem;color:var(--g1);"></div>
+    <p class="muted" style="font-size:.9rem;">It becomes the active semester. Earlier semesters and their attendance are kept.</p>
+    <div class="modal-btns">
+      <button class="btn btn-ghost" onclick="document.getElementById('newSemModal').classList.remove('open')">Cancel</button>
+      <button class="btn btn-cyan" onclick="createNewSem()">Create semester</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════ STUDENT SCREEN ════ -->
+<div id="studentScreen" class="screen">
+  <header class="topbar">
+    <div class="brand"><svg><use href="#i-logo"/></svg>BlinkAttend</div>
+    <div class="topbar-right">
+      <span class="fb-status disconnected" id="fbStatusBadge"><span class="fb-dot"></span><span class="fb-text" id="fbStatusText">Offline</span></span>
+      <button class="logout-btn" onclick="logout()" aria-label="Sign out"><svg class="i"><use href="#i-logout"/></svg><span>Sign out</span></button>
+    </div>
+  </header>
+  <div class="page">
+    <div class="sec stu-hero">
+      <div class="sh-photo" id="stuHeaderPhoto">—</div>
+      <div class="grow">
+        <h1 id="stuHeaderName">—</h1>
+        <div class="muted" id="stuHeaderUni">—</div>
+        <div class="muted mono" id="stuHeaderMeta">—</div>
+      </div>
+      <div class="stu-total" id="stuTotal"></div>
+    </div>
+    <div class="quick">
+      <button id="attToggleBtn" onclick="openAttendancePage()"><svg class="i"><use href="#i-chart"/></svg><span><b>Full attendance</b><small>By subject, by month, every class</small></span><svg class="i"><use href="#i-next"/></svg></button>
+      <button onclick="openTimetablePage()"><svg class="i"><use href="#i-calendar"/></svg><span><b>Timetable picture</b><small>Uploaded by your teacher</small></span><svg class="i"><use href="#i-next"/></svg></button>
+    </div>
+    <div class="two-col">
+      <div class="sec" id="stuSubjectSection">
+        <div class="sec-head"><div class="sec-title">My subjects</div><span class="meter-key">75% needed</span></div>
+        <div id="stuSubjectCards"></div>
+      </div>
+      <div style="display:grid;gap:1.2rem;">
+        <div class="sec"><div class="sec-head"><div class="sec-title">Today's classes</div></div><div id="stuToday"></div></div>
+        <div class="sec">
+          <div class="sec-head"><div class="sec-title">My details</div></div>
+          <dl class="info">
+            <dt>Student ID</dt><dd id="si-id">—</dd>
+            <dt>Department</dt><dd id="si-dept">—</dd>
+            <dt>Date of birth</dt><dd id="si-dob">—</dd>
+            <dt>Age</dt><dd id="si-age">—</dd>
+            <dt>Gender</dt><dd id="si-gender">—</dd>
+            <dt>Father</dt><dd id="si-father">—</dd>
+            <dt>Mother</dt><dd id="si-mother">—</dd>
+            <dt>Address</dt><dd id="si-address">—</dd>
+            <dt>City</dt><dd id="si-city">—</dd>
+            <dt>State</dt><dd id="si-state">—</dd>
+            <dt>Teacher</dt><dd id="si-teacher">—</dd>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ TIMETABLE SCREEN ════ -->
+<div id="timetableScreen" class="screen">
+  <header class="topbar"><button class="att-back-btn" onclick="closeTimetablePage()"><svg class="i"><use href="#i-back"/></svg>Timetable</button></header>
+  <div class="page">
+    <div class="sec">
+      <div id="ttImageWrap"></div>
+      <div id="ttNoImage" class="empty"><b>No timetable picture yet</b><br>Your teacher can upload one from the Subjects page.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ ATTENDANCE SCREEN (student) ════ -->
+<div id="attendanceScreen" class="screen">
+  <header class="topbar"><button class="att-back-btn" onclick="closeAttendancePage()"><svg class="i"><use href="#i-back"/></svg>Attendance</button></header>
+  <div class="page narrow">
+    <div><h1 id="attHeroName" style="font-size:1.4rem;"></h1><div class="muted" id="attHeroMeta"></div></div>
+    <div class="sem-bar" id="stuSemBar"></div>
+    <div class="att-tabs">
+      <button class="att-tab active" onclick="switchAttTab('subjectwise',this)">Subjects</button>
+      <button class="att-tab" onclick="switchAttTab('monthly',this)">Months</button>
+      <button class="att-tab" onclick="switchAttTab('log',this)">All classes</button>
+      <button class="att-tab" onclick="switchAttTab('overall',this)">Overall</button>
+    </div>
+    <div class="sec">
+      <div class="att-tab-content active" id="attTab-subjectwise"><div class="sec-head"><span class="meter-key">75% needed</span></div><div id="attSubCards"></div></div>
+      <div class="att-tab-content" id="attTab-log"><div id="attLogList"></div></div>
+      <div class="att-tab-content" id="attTab-monthly"><div id="attMonthlyList"></div></div>
+      <div class="att-tab-content" id="attTab-overall"><div id="attOverallWrap"></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ ADMIN: ONE STUDENT'S ATTENDANCE ════ -->
+<div id="adminStuAttScreen" class="screen">
+  <header class="topbar"><button class="att-back-btn" onclick="closeAdminStuAtt()"><svg class="i"><use href="#i-back"/></svg>Student attendance</button></header>
+  <div class="page narrow">
+    <div class="who"><div class="sh-photo" id="adminStuAttPhoto" style="width:60px;height:60px;font-size:1.4rem;"></div>
+      <div><h1 id="adminStuAttName" style="font-size:1.4rem;"></h1><div class="muted" id="adminStuAttMeta"></div></div></div>
+    <div class="att-tabs">
+      <button class="att-tab active" onclick="switchAdminAttTab('subjectwise',this)">Subjects</button>
+      <button class="att-tab" onclick="switchAdminAttTab('monthly',this)">Months</button>
+      <button class="att-tab" onclick="switchAdminAttTab('log',this)">All classes</button>
+      <button class="att-tab" onclick="switchAdminAttTab('overall',this)">Overall</button>
+    </div>
+    <div class="sec">
+      <div class="att-tab-content active" id="adminAttTab-subjectwise"><div class="sec-head"><span class="meter-key">75% needed</span></div><div id="adminAttSubCards"></div></div>
+      <div class="att-tab-content" id="adminAttTab-log"><div id="adminAttLogList"></div></div>
+      <div class="att-tab-content" id="adminAttTab-monthly"><div id="adminAttMonthlyList"></div></div>
+      <div class="att-tab-content" id="adminAttTab-overall"><div id="adminAttOverallWrap"></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ CROP MODAL ════ -->
+<div class="modal-overlay" id="cropModal" style="z-index:120;">
+  <div class="modal" style="max-width:440px;" role="dialog" aria-label="Crop photo">
+    <div class="modal-title">Crop photo</div>
+    <div class="crop-container" id="cropContainer">
+      <div class="crop-img-wrap" id="cropImgWrap"><img id="cropImg" src="" alt=""/></div>
+      <div class="crop-box" id="cropBox">
+        <div class="crop-handle tl" data-handle="tl"></div><div class="crop-handle tr" data-handle="tr"></div>
+        <div class="crop-handle bl" data-handle="bl"></div><div class="crop-handle br" data-handle="br"></div>
+      </div>
+    </div>
+    <div class="crop-hint">Drag the box to move it. Drag a corner to resize.</div>
+    <div class="modal-btns"><button class="btn btn-ghost" onclick="closeCropModal()">Cancel</button><button class="btn btn-cyan" onclick="applyCrop()">Use photo</button></div>
+  </div>
+</div>
+
+<!-- ════ ATTENDANCE ALERT MODAL ════ -->
+<div class="modal-overlay" id="attAlertModal">
+  <div class="modal" style="max-width:420px;" role="dialog" aria-label="Low attendance">
+    <div class="modal-title" style="margin-bottom:.4rem;">Your attendance is low</div>
+    <p id="attAlertMsg" class="muted" style="margin-bottom:1.1rem;"></p>
+    <div id="attAlertSubjects"></div>
+    <div class="modal-btns"><button class="btn btn-cyan" onclick="closeAttAlert()">OK</button></div>
+  </div>
+</div>
+
+<!-- ════ TIMETABLE CROP MODAL ════ -->
+<div class="modal-overlay" id="ttCropModal">
+  <div class="modal" role="dialog" aria-label="Crop timetable">
+    <div class="modal-title">Crop timetable</div>
+    <div class="crop-container" id="ttCropContainer">
+      <div class="crop-img-wrap" id="ttCropImgWrap"><img id="ttCropImg" src="" alt=""/></div>
+      <div class="crop-box" id="ttCropBox">
+        <div class="crop-handle tl" data-handle="tl"></div><div class="crop-handle tr" data-handle="tr"></div>
+        <div class="crop-handle bl" data-handle="bl"></div><div class="crop-handle br" data-handle="br"></div>
+      </div>
+    </div>
+    <div class="crop-hint">Drag the box to move it. Drag a corner to resize.</div>
+    <div class="modal-btns"><button class="btn btn-ghost" onclick="closeTtCropModal()">Cancel</button><button class="btn btn-cyan" onclick="applyTtCrop()">Save timetable</button></div>
+  </div>
+</div>
+
+<!-- ════ EDIT STUDENT MODAL ════ -->
+<div class="modal-overlay" id="editStudentModal">
+  <div class="modal" role="dialog" aria-label="Edit student">
+    <div class="modal-title">Edit student</div>
+    <div class="photo-upload-row">
+      <div class="photo-wrap" onclick="triggerCrop('editStuPhoto','editStuPhotoBase64','editStuPhotoCircle')">
+        <div class="photo-circle" id="editStuPhotoCircle"></div>
+        <div class="photo-edit-btn"><svg class="i"><use href="#i-edit"/></svg></div>
+      </div>
+      <input type="file" id="editStuPhoto" accept="image/*" style="display:none" onchange="loadCropImage(this,'editStuPhotoBase64','editStuPhotoCircle')"/>
+      <div><p>Change photo</p><small>Click the circle to upload and crop</small></div>
+    </div>
+    <input type="hidden" id="editStuId"/>
+    <div class="reg-grid">
+      <div class="form-group"><label for="editStuName">Full name</label><input type="text" id="editStuName"/></div>
+      <div class="form-group"><label for="editStuIdShow">Student ID</label><input type="text" id="editStuIdShow" disabled/></div>
+      <div class="form-group"><label for="editStuDob">Date of birth</label><input type="date" id="editStuDob"/></div>
+      <div class="form-group"><label for="editStuGender">Gender</label>
+        <select id="editStuGender"><option value="">Select</option><option>Male</option><option>Female</option><option>Other</option></select></div>
+      <div class="form-group"><label for="editStuFather">Father's name</label><input type="text" id="editStuFather"/></div>
+      <div class="form-group"><label for="editStuMother">Mother's name</label><input type="text" id="editStuMother"/></div>
+      <div class="form-group"><label for="editStuDept">Department</label><input type="text" id="editStuDept"/></div>
+      <div class="form-group"><label for="editStuPass">New password</label>
+        <input type="text" id="editStuPass" placeholder="Leave blank to keep" onkeydown="if(event.key===' ')event.preventDefault();" oninput="this.value=this.value.replace(/\s/g,'')"/></div>
+      <div class="form-group full"><label for="editStuAddress">Address</label><input type="text" id="editStuAddress"/></div>
+      <div class="form-group"><label for="editStuCity">City</label><input type="text" id="editStuCity"/></div>
+      <div class="form-group"><label for="editStuState">State</label><input type="text" id="editStuState"/></div>
+    </div>
+    <div class="modal-btns" style="margin-top:.3rem;">
+      <button class="btn btn-ghost" onclick="document.getElementById('editStudentModal').classList.remove('open')">Cancel</button>
+      <button class="btn btn-cyan" onclick="saveEditStudent()">Save changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════ EDIT TEACHER MODAL ════ -->
+<div class="modal-overlay" id="editTeacherModal">
+  <div class="modal" role="dialog" aria-label="Edit teacher">
+    <div class="modal-title">Edit teacher</div>
+    <div class="photo-upload-row">
+      <div class="photo-wrap" onclick="triggerCrop('editTchPhoto','editTchPhotoBase64','editTchPhotoCircle')">
+        <div class="photo-circle" id="editTchPhotoCircle"></div>
+        <div class="photo-edit-btn"><svg class="i"><use href="#i-edit"/></svg></div>
+      </div>
+      <input type="file" id="editTchPhoto" accept="image/*" style="display:none" onchange="loadCropImage(this,'editTchPhotoBase64','editTchPhotoCircle')"/>
+      <div><p>Change photo</p><small>Click the circle to upload and crop</small></div>
+    </div>
+    <input type="hidden" id="editTchId"/>
+    <div class="reg-grid">
+      <div class="form-group"><label for="editTchName">Full name</label><input type="text" id="editTchName"/></div>
+      <div class="form-group"><label for="editTchIdShow">Teacher ID</label><input type="text" id="editTchIdShow" disabled/></div>
+      <div class="form-group"><label for="editTchDept">Department</label><input type="text" id="editTchDept"/></div>
+      <div class="form-group"><label for="editTchPhone">Phone</label><input type="text" id="editTchPhone" maxlength="10"/></div>
+      <div class="form-group full"><label for="editTchAddress">Address</label><input type="text" id="editTchAddress"/></div>
+      <div class="form-group"><label for="editTchCity">City</label><input type="text" id="editTchCity"/></div>
+      <div class="form-group"><label for="editTchState">State</label><input type="text" id="editTchState"/></div>
+      <div class="form-group full"><label for="editTchPass">New password</label>
+        <input type="text" id="editTchPass" placeholder="Leave blank to keep" onkeydown="if(event.key===' ')event.preventDefault();" oninput="this.value=this.value.replace(/\s/g,'')"/></div>
+    </div>
+    <div class="modal-btns" style="margin-top:.3rem;">
+      <button class="btn btn-ghost" onclick="document.getElementById('editTeacherModal').classList.remove('open')">Cancel</button>
+      <button class="btn btn-cyan" onclick="saveEditTeacher()">Save changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════ TEACHER PROFILE PANEL ════ -->
+<div class="tpanel-overlay" id="tProfileOverlay" onclick="if(event.target===this)closeTeacherProfile()">
+  <div class="tpanel" role="dialog" aria-label="My profile">
+    <div class="tpanel-header"><h3>My profile</h3><button class="act-btn" onclick="closeTeacherProfile()" aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button></div>
+    <div class="tpanel-head2">
+      <div class="tpanel-photo" id="tProfilePhoto">T</div>
+      <div class="tpanel-name" id="tProfileName">—</div>
+      <div class="tpanel-id" id="tProfileId">—</div>
+    </div>
+    <div class="detail-grid" id="tProfileDetails"></div>
+    <div class="modal-btns"><button class="btn btn-ghost" onclick="openSelfEditTeacher()">Edit profile</button><button class="btn btn-ghost" onclick="logout()">Sign out</button></div>
+  </div>
+</div>
+
+<!-- PWA Install Banner -->
+<div id="installBanner">
+  <div class="ib-text"><strong>Install BlinkAttend</strong>Open it like an app from your home screen</div>
+  <button class="btn btn-cyan sm" onclick="installApp()">Install</button>
+  <button class="act-btn" onclick="dismissInstall()" aria-label="Dismiss"><svg class="i"><use href="#i-x"/></svg></button>
+</div>
+
+<!-- ════ DELETE CONFIRM MODAL ════ -->
+<div class="modal-overlay" id="deleteModal" style="z-index:120;">
+  <div class="modal" style="max-width:420px;" role="dialog" aria-label="Confirm delete">
+    <div class="modal-title" style="margin-bottom:0;">Delete this <span id="delModalType">student</span>?</div>
+    <div class="del-name-box"><div class="dn-name" id="delModalName">—</div><div id="delModalId">—</div></div>
+    <div class="warn-box" id="delModalWarning"></div>
+    <div class="modal-btns"><button class="btn btn-ghost" onclick="closeDeleteModal()">Cancel</button><button class="btn btn-red" id="delConfirmBtn" onclick="confirmDelete()">Delete</button></div>
+  </div>
+</div>
+
+<!-- ════ OTP MODAL ════ -->
+<div class="modal-overlay" id="otpModal">
+  <div class="modal" style="max-width:400px;" role="dialog" aria-label="Verify phone">
+    <div class="modal-title" style="margin-bottom:.3rem;">Verify your phone</div>
+    <p class="muted">Enter the 6-digit code for <b id="otpPhoneDisplay"></b>. <button class="link" onclick="closeOtpModal()">Change number</button></p>
+    <div class="note" id="demoOtpHint">Demo mode, no SMS was sent. Your code:<strong id="demoOtpCode">000000</strong></div>
+    <div class="otp-boxes">
+      <input class="otp-box" id="otp0" aria-label="Digit 1" maxlength="1" type="text" inputmode="numeric" oninput="otpInput(this,0)" onkeydown="otpKey(this,0,event)"/>
+      <input class="otp-box" id="otp1" aria-label="Digit 2" maxlength="1" type="text" inputmode="numeric" oninput="otpInput(this,1)" onkeydown="otpKey(this,1,event)"/>
+      <input class="otp-box" id="otp2" aria-label="Digit 3" maxlength="1" type="text" inputmode="numeric" oninput="otpInput(this,2)" onkeydown="otpKey(this,2,event)"/>
+      <input class="otp-box" id="otp3" aria-label="Digit 4" maxlength="1" type="text" inputmode="numeric" oninput="otpInput(this,3)" onkeydown="otpKey(this,3,event)"/>
+      <input class="otp-box" id="otp4" aria-label="Digit 5" maxlength="1" type="text" inputmode="numeric" oninput="otpInput(this,4)" onkeydown="otpKey(this,4,event)"/>
+      <input class="otp-box" id="otp5" aria-label="Digit 6" maxlength="1" type="text" inputmode="numeric" oninput="otpInput(this,5)" onkeydown="otpKey(this,5,event)"/>
+    </div>
+    <div class="otp-line"><span>Expires in <b id="otpTimerText">02:00</b></span><a id="resendLink" class="disabled" onclick="resendOtp()">Send again</a></div>
+    <div class="error-msg" id="otpErr" role="alert"></div>
+    <div class="modal-btns"><button class="btn btn-ghost" onclick="closeOtpModal()">Cancel</button><button class="btn btn-cyan" onclick="verifyOtp()">Verify</button></div>
+  </div>
+</div>
+
+<!-- ════ FIREBASE CONFIG PANEL ════ -->
+<div class="fb-config-panel" id="fbConfigPanel">
+  <div class="fb-config-box" style="max-width:440px;" role="dialog" aria-label="Firebase connection">
+    <div class="modal-title" style="margin-bottom:.3rem;">Firebase connection</div>
+    <p class="muted" style="margin-bottom:1rem;">The class button, face server and this site share data through Firebase.</p>
+    <label for="fbUrlInput">Realtime Database URL</label>
+    <input id="fbUrlInput" type="url" placeholder="https://YOUR-PROJECT-default-rtdb.firebaseio.com"/>
+    <div id="fbConfigStatus" style="margin-top:.7rem;font-size:.9rem;"></div>
+    <div class="modal-btns"><button class="btn btn-ghost" onclick="closeFbConfig()">Cancel</button><button class="btn btn-cyan" onclick="saveFbConfig()" id="fbConnectBtn">Connect</button></div>
+  </div>
+</div>
+
+<!-- Scan Toast -->
+<div class="fb-scan-toast" id="fbScanToast" role="status"><span id="fbScanIcon"></span><span id="fbScanMsg"></span></div>
+<div id="toast" role="status"></div>
+
+<script>
+// ══ DATA ══
+// ★ SETTINGS: change these before real use ★
+const FIREBASE_URL='https://YOUR-PROJECT-default-rtdb.firebaseio.com';
+// Sample accounts. Until FIREBASE_URL is set, the page works offline in this browser only.
+const ADMIN={id:'ADMIN',pass:'admin-demo'};
+let teachers=JSON.parse(localStorage.getItem('teachers'))||{};
+let students=JSON.parse(localStorage.getItem('students'))||{};
+let attendance=JSON.parse(localStorage.getItem('attendance'))||[];
+let subjects=JSON.parse(localStorage.getItem('subjects'))||{}; // {teacherId:[{id,name,code,time,days}]}
+
+// ── Always ensure demo accounts exist (force set) ──
+teachers['TCH001'] = teachers['TCH001'] || {};
+teachers['TCH001'] = {
+  name: 'Demo Teacher',
+  pass: 'teacher-demo',
+  dept: 'B.Tech - CSE (IOT)',
+  dob: '', gender: '', phone: '',
+  address: '', city: '', state: '',
+  photo: teachers['TCH001'].photo || ''  // keep photo if already uploaded
+};
+localStorage.setItem('teachers', JSON.stringify(teachers));
+
+students['STU001'] = students['STU001'] || {};
+students['STU001'] = {
+  name: 'Demo Student',
+  pass: 'student-demo',
+  dept: 'B.Tech - CSE (IOT)',
+  dob: '',
+  gender: '',
+  father: students['STU001'].father || '',
+  mother: students['STU001'].mother || '',
+  address: students['STU001'].address || '',
+  city: students['STU001'].city || '',
+  state: students['STU001'].state || '',
+  registeredBy: 'TCH001',
+  registeredByName: 'Demo Teacher',
+  photo: students['STU001'].photo || ''  // keep photo if uploaded
+};
+localStorage.setItem('students', JSON.stringify(students));
+
+// ── Migrate old flat subjects array to semester structure ──
+function migrateSubjects(){
+  let changed = false;
+  Object.keys(subjects).forEach(tid=>{
+    const s = subjects[tid];
+    // If it's a plain array (old format), move to Sem 1
+    if(Array.isArray(s)){
+      subjects[tid] = { 'Sem 1': s };
+      changed = true;
+    }
+  });
+  if(changed) localStorage.setItem('subjects',JSON.stringify(subjects));
+}
+migrateSubjects();
+
+// ── Pre-load sample subjects under DEMO teacher ──
+if(!subjects['TCH001'] || Array.isArray(subjects['TCH001']) || !subjects['TCH001']['Sem 3']){
+  const existing = subjects['TCH001'] || {};
+  // Keep existing sems, just ensure Sem 3 exists with sample subjects
+  subjects['TCH001'] = {
+    ...existing,
+    'Sem 3': existing['Sem 3'] && Object.keys(existing).length > 0 ? existing['Sem 3'] : [
+      {id:'sub_001', name:'Discrete Mathematics',                    code:'24MAT205', time:'8:30 – 9:20 AM',   days:'Mon,Tue,Wed,Thu,Fri'},
+      {id:'sub_002', name:'Digital Electronics & Microprocessors',   code:'24ECE305', time:'9:20 – 10:10 AM',  days:'Mon,Tue,Wed,Thu,Fri'},
+      {id:'sub_003', name:'Design Thinking',                         code:'24CSE303', time:'10:10 – 11:00 AM', days:'Mon,Tue,Wed,Thu,Fri'},
+      {id:'sub_004', name:'Design and Analysis of Algorithms',       code:'24CSE407', time:'11:15 – 12:05 PM', days:'Mon,Tue,Wed,Thu,Fri'},
+      {id:'sub_005', name:'Operating Systems',                       code:'24CSE408', time:'12:05 – 12:55 PM', days:'Mon,Tue,Wed,Thu,Fri'},
+      {id:'sub_006', name:'Introduction to Computational Biology',   code:'24OEC912', time:'1:25 – 2:15 PM',   days:'Mon,Tue,Wed,Thu,Fri'},
+      {id:'sub_007', name:'Environmental Science',                   code:'24MAC003', time:'2:15 – 3:05 PM',   days:'Mon,Tue,Wed,Thu,Fri'},
+    ]
+  };
+  localStorage.setItem('subjects',JSON.stringify(subjects));
+}
+// Active semester per teacher (which sem teacher is currently teaching)
+let activeSems = JSON.parse(localStorage.getItem('activeSems'))||{};
+// {teacherId: {'2026-01-15': {absents:[records taken out, put back on cancel]}}}
+let leaves = JSON.parse(localStorage.getItem('leaves'))||{};
+if(!activeSems['TCH001']) { activeSems['TCH001']='Sem 3'; localStorage.setItem('activeSems',JSON.stringify(activeSems)); }
+
+// ── Clean up any old demo attendance records ──
+const hadDemo = attendance.some(a=>a.source==='demo');
+if(hadDemo){
+  attendance = attendance.filter(a=>a.source!=='demo');
+  localStorage.setItem('attendance',JSON.stringify(attendance));
+}
+// changes = only what was edited, e.g. {'students/123': {...}}. Never the whole
+// database: a browser with old/empty data would wipe everybody else's records.
+function save(changes){
+  try{
+    localStorage.setItem('teachers',JSON.stringify(teachers));
+    localStorage.setItem('students',JSON.stringify(students));
+    localStorage.setItem('attendance',JSON.stringify(attendance));
+    localStorage.setItem('subjects',JSON.stringify(subjects));
+    localStorage.setItem('activeSems',JSON.stringify(activeSems));
+    localStorage.setItem('leaves',JSON.stringify(leaves));
+  }catch(e){ console.warn('Browser storage full:', e.message); }
+  if(changes) pushChanges(changes);
+}
+function cloudSaveFailed(e){
+  console.warn('Firebase save failed:', e && e.message);
+  toast('Not saved to the cloud. Check your internet connection.','err');
+}
+const cloudSet=()=>!getFbBase().includes('YOUR-PROJECT');
+function pushChanges(changes){
+  if(!cloudSet()) return;
+  const clean = JSON.parse(JSON.stringify(changes));
+  loadFirebaseSDK().then(()=>getDb().ref('appdata').update(clean)).catch(cloudSaveFailed);
+}
+
+// ── Attendance records: one per student + subject + day ──
+function nowStamp(){ // same format as the Python server: dd/mm/yyyy, hh:mm:ss AM
+  const d=new Date(), p=n=>String(n).padStart(2,'0'), h=d.getHours();
+  return `${p(d.getDate())}/${p(d.getMonth()+1)}/${d.getFullYear()}, ${p(h%12||12)}:${p(d.getMinutes())}:${p(d.getSeconds())} ${h<12?'AM':'PM'}`;
+}
+function recDate(ts){ // new Date() can't read dd/mm/yyyy
+  const m=/(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\D+(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(AM|PM)?)?/i.exec(ts||'');
+  if(!m) return null;
+  let h=+(m[4]||0); const ap=(m[7]||'').toUpperCase();
+  if(ap==='PM'&&h!==12) h+=12;
+  if(ap==='AM'&&h===12) h=0;
+  return new Date(+m[3],m[2]-1,+m[1],h,+(m[5]||0),+(m[6]||0));
+}
+function recTime(r){ const d=recDate(r.timestamp); return d?d.getTime():0; }
+function recKeyOf(r){
+  const d=recDate(r.timestamp);
+  return [r.studentId, r.subjectId||r.subjectName||'', d?d.toDateString():''].join('|');
+}
+function cleanRecs(data){ return Object.values(data||{}).filter(r=>r&&r.studentId); }
+// ── Leave days: nobody is absent ──
+function dayKey(d){ return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+function isLeave(tid,d){ return !!(leaves[tid]&&d&&leaves[tid][dayKey(d)]); }
+function isLeaveAbsent(r){ return r.status==='Absent'&&isLeave((students[r.studentId]||{}).registeredBy,recDate(r.timestamp)); }
+
+// Firebase wins; local-only records are kept
+function mergeAttendance(remote){
+  const seen=new Set(), out=[];
+  [...cleanRecs(remote), ...attendance].forEach(r=>{
+    const k=recKeyOf(r);
+    if(!seen.has(k)&&!isLeaveAbsent(r)){ seen.add(k); out.push(r); }
+  });
+  return out.sort((a,b)=>recTime(b)-recTime(a));
+}
+function changeCloudAttendance(fn){
+  if(!cloudSet()) return;
+  loadFirebaseSDK()
+    .then(()=>getDb().ref('appdata/attendance').transaction(cur=>fn(cleanRecs(cur))))
+    .catch(cloudSaveFailed);
+}
+function upsertAttendance(rec){
+  const k=recKeyOf(rec), clean=JSON.parse(JSON.stringify(rec));
+  const put=arr=>{ // an existing record keeps its place, so rows don't jump under the finger
+    const i=arr.findIndex(r=>recKeyOf(r)===k);
+    return i<0 ? [clean,...arr] : arr.map((r,j)=>j===i?clean:r).filter((r,j)=>j===i||recKeyOf(r)!==k);
+  };
+  attendance=put(attendance);
+  save();
+  changeCloudAttendance(put);
+}
+
+// Get active semester for a teacher
+function getActiveSem(tid){ return activeSems[tid] || Object.keys(subjects[tid]||{})[0] || 'Sem 1'; }
+// Get subjects for teacher's active sem
+function getActiveSubs(tid){ const s=subjects[tid]; if(!s) return []; const sem=getActiveSem(tid); return (s[sem]||[]); }
+// Get all semesters for a teacher
+function getTeacherSems(tid){ const s=subjects[tid]; if(!s||Array.isArray(s)) return []; return Object.keys(s).sort(); }
+
+function getFbBase(){
+  return (localStorage.getItem('firebaseURL')||FIREBASE_URL).trim().replace(/\/+$/,'');
+}
+function getDb(){
+  const base = getFbBase();
+  const databaseURL = /\.(firebaseio\.com|firebasedatabase\.app)$/.test(base) ? base : base + '.firebaseio.com';
+  const name = 'autoattend_' + databaseURL; // one app per URL, so changing the URL works
+  let app;
+  try{ app = firebase.app(name); }
+  catch(e){ app = firebase.initializeApp({databaseURL}, name); }
+  return firebase.database(app);
+}
+
+// ── Load all app data from Firebase ──
+function loadFromFirebase(callback){
+  // Never leave the login button stuck when the internet is slow or off
+  let done = false;
+  const finish = callback;
+  callback = ok=>{ if(done) return; done = true; if(finish) finish(ok); };
+  setTimeout(()=>callback(false), 8000);
+
+  loadFirebaseSDK().then(()=>{
+    const db = getDb();
+
+    db.ref('appdata').once('value').then(snap=>{
+      const data = snap.val();
+      if(!data){ if(callback) callback(false); return; }
+
+      // Merge Firebase data — Firebase wins for students/attendance
+      if(data.students && Object.keys(data.students).length > 0){
+        Object.assign(students, data.students);
+        localStorage.setItem('students', JSON.stringify(students));
+      }
+      if(data.teachers && Object.keys(data.teachers).length > 0){
+        Object.assign(teachers, data.teachers);
+        localStorage.setItem('teachers', JSON.stringify(teachers));
+      }
+      if(data.subjects && Object.keys(data.subjects).length > 0){
+        Object.assign(subjects, data.subjects);
+        localStorage.setItem('subjects', JSON.stringify(subjects));
+      }
+      if(data.activeSems && Object.keys(data.activeSems).length > 0){
+        Object.assign(activeSems, data.activeSems);
+        localStorage.setItem('activeSems', JSON.stringify(activeSems));
+      }
+      // An empty semester isn't stored by Firebase — bring it back
+      Object.keys(activeSems).forEach(tid=>{
+        if(subjects[tid] && !Array.isArray(subjects[tid]) && !subjects[tid][activeSems[tid]]) subjects[tid][activeSems[tid]] = [];
+      });
+      migrateSubjects();
+      leaves = data.leaves||{};
+      if(data.attendance){
+        attendance = mergeAttendance(data.attendance);
+        localStorage.setItem('attendance', JSON.stringify(attendance));
+      }
+
+      if(callback) callback(true);
+    }).catch(()=>{ if(callback) callback(false); });
+  }).catch(()=>{ if(callback) callback(false); });
+}
+let role=null,user=null,tab='student';
+const ps={};// photoState
+
+// ══ CROP ══
+let cs={tKey:'',tCircle:'',scale:1,cx:0,cy:0,cw:100,ch:100,dragging:false,resizing:null,
+  dsx:0,dsy:0,ocx:0,ocy:0,ocw:0,och:0,cW:0,cH:0,ox:0,oy:0};
+
+function triggerCrop(inp,key,cid){cs.tKey=key;cs.tCircle=cid;document.getElementById(inp).click();}
+function loadCropImage(input,key,cid){
+  const f=input.files[0];if(!f)return;
+  cs.tKey=key;cs.tCircle=cid;
+  const r=new FileReader();r.onload=e=>openCropModal(e.target.result);r.readAsDataURL(f);
+}
+function openCropModal(src){
+  const m=document.getElementById('cropModal');m.classList.add('open');
+  const img=document.getElementById('cropImg');img.src=src;
+  img.onload=()=>{
+    const c=document.getElementById('cropContainer');
+    const cW=c.clientWidth,cH=c.clientHeight;
+    cs.cW=cW;cs.cH=cH;
+    const sx=cW/img.naturalWidth,sy=cH/img.naturalHeight;
+    cs.scale=Math.min(sx,sy);
+    const dW=img.naturalWidth*cs.scale,dH=img.naturalHeight*cs.scale;
+    cs.ox=(cW-dW)/2;cs.oy=(cH-dH)/2;
+    const w=document.getElementById('cropImgWrap');
+    w.style.left=cs.ox+'px';w.style.top=cs.oy+'px';w.style.transform=`scale(${cs.scale})`;
+    img.style.width=img.naturalWidth+'px';img.style.height=img.naturalHeight+'px';
+    const side=Math.min(dW,dH)*.72;
+    cs.cx=(cW-side)/2;cs.cy=(cH-side)/2;cs.cw=side;cs.ch=side;
+    drawBox();
+  };
+}
+function drawBox(){const b=document.getElementById('cropBox');b.style.left=cs.cx+'px';b.style.top=cs.cy+'px';b.style.width=cs.cw+'px';b.style.height=cs.ch+'px';}
+const cropBox=document.getElementById('cropBox');
+cropBox.addEventListener('mousedown',startD);cropBox.addEventListener('touchstart',startD,{passive:false});
+function startD(e){e.preventDefault();const p=e.touches?e.touches[0]:e;const h=e.target.dataset.handle;
+  h?cs.resizing=h:cs.dragging=true;cs.dsx=p.clientX;cs.dsy=p.clientY;cs.ocx=cs.cx;cs.ocy=cs.cy;cs.ocw=cs.cw;cs.och=cs.ch;}
+document.addEventListener('mousemove',doD);document.addEventListener('touchmove',doD,{passive:false});
+document.addEventListener('mouseup',endD);document.addEventListener('touchend',endD);
+function doD(e){
+  if(!cs.dragging&&!cs.resizing)return;e.preventDefault();
+  const p=e.touches?e.touches[0]:e;const dx=p.clientX-cs.dsx,dy=p.clientY-cs.dsy;
+  const cW=cs.cW,cH=cs.cH;
+  if(cs.dragging){cs.cx=Math.max(0,Math.min(cW-cs.cw,cs.ocx+dx));cs.cy=Math.max(0,Math.min(cH-cs.ch,cs.ocy+dy));}
+  else{const h=cs.resizing;let nx=cs.ocx,ny=cs.ocy,nw=cs.ocw,nh=cs.och;const M=40;
+    if(h==='br'){nw=Math.max(M,cs.ocw+dx);nh=nw;}if(h==='bl'){nw=Math.max(M,cs.ocw-dx);nh=nw;nx=cs.ocx+cs.ocw-nw;}
+    if(h==='tr'){nw=Math.max(M,cs.ocw+dx);nh=nw;ny=cs.ocy+cs.och-nw;}if(h==='tl'){nw=Math.max(M,cs.ocw-dx);nh=nw;nx=cs.ocx+cs.ocw-nw;ny=cs.ocy+cs.och-nw;}
+    nx=Math.max(0,nx);ny=Math.max(0,ny);nw=Math.min(nw,cW-nx);nh=Math.min(nh,cH-ny);
+    cs.cx=nx;cs.cy=ny;cs.cw=nw;cs.ch=nh;}
+  drawBox();
+}
+function endD(){cs.dragging=false;cs.resizing=null;}
+function applyCrop(){
+  const img=document.getElementById('cropImg'),canvas=document.createElement('canvas');
+  const sz=300;canvas.width=sz;canvas.height=sz;
+  const ctx=canvas.getContext('2d');
+  ctx.drawImage(img,(cs.cx-cs.ox)/cs.scale,(cs.cy-cs.oy)/cs.scale,cs.cw/cs.scale,cs.ch/cs.scale,0,0,sz,sz);
+  const b64=canvas.toDataURL('image/jpeg',.85);
+  ps[cs.tKey]=b64;
+  const c=document.getElementById(cs.tCircle);if(c)c.innerHTML=`<img src="${b64}"/>`;
+  closeCropModal();toast('Photo ready. Save the form to keep it.');
+}
+function closeCropModal(){document.getElementById('cropModal').classList.remove('open');}
+
+// ══ TAB ══
+function setTab(t){
+  tab=t;
+  document.querySelectorAll('.tab-btn').forEach((b,i)=>b.className='tab-btn'+(['student','teacher','admin'][i]===t?' active-'+t:''));
+  document.getElementById('idLabel').textContent={student:'Student ID',teacher:'Teacher ID',admin:'Admin ID'}[t]||'ID';
+  document.getElementById('teacherRegLink').style.display=t==='teacher'?'block':'none';
+  document.getElementById('loginErr').style.display='none';
+}
+function togglePass(show){
+  const p=document.getElementById('loginPass'), b=document.getElementById('passEye');
+  if(typeof show!=='boolean') show=p.type==='password';
+  p.type=show?'text':'password';
+  b.setAttribute('aria-pressed',show); b.setAttribute('aria-label',show?'Hide password':'Show password');
+}
+function showTeacherRegForm(){switchScreen('teacherRegScreen');}
+function backToLogin(){switchScreen('loginScreen');}
+
+// ══ TEACHER REGISTER ══
+function registerTeacher(){
+  const name=_v('tRegName'),id=_v('tRegId').replace(/\s/g,'').toUpperCase(),
+    pass=_v('tRegPass').replace(/\s/g,''),pass2=_v('tRegPass2').replace(/\s/g,''),
+    dept=_v('tRegDept'),dob=_v('tRegDob'),gender=_v('tRegGender'),phone=_v('tRegPhone'),
+    addr=_v('tRegAddress'),city=_v('tRegCity'),state=_v('tRegState');
+  const err=document.getElementById('tRegErr');err.style.display='none';
+  if(!name||!id||!pass||!dept){err.textContent='Name, ID, Dept, Password are required!';err.style.display='block';return;}
+  if(!/^[A-Z0-9_-]+$/.test(id)){err.textContent='ID: letters and numbers only (no . / # etc).';err.style.display='block';return;}
+  if(!otpVerified){err.textContent='Please verify your phone number first!';err.style.display='block';return;}
+  if(pass.length<4){err.textContent='Password must be at least 4 characters.';err.style.display='block';return;}
+  if(pass!==pass2){err.textContent='Passwords do not match!';err.style.display='block';return;}
+  if(teachers[id]||students[id]||id==='ADMIN'){err.textContent='This ID already exists!';err.style.display='block';return;}
+  teachers[id]={name,pass,dept,dob,gender,phone,address:addr,city,state,
+    photo:ps['tRegPhotoBase64']||'',registeredAt:new Date().toLocaleDateString('en-IN')};
+  save({['teachers/'+id]:teachers[id]});
+  ['tRegName','tRegId','tRegDob','tRegPhone','tRegAddress','tRegCity','tRegState','tRegPass','tRegPass2'].forEach(f=>document.getElementById(f).value='');
+  otpVerified=false;
+  document.getElementById('tRegStep1').style.display='block';
+  document.getElementById('tRegStep2').style.display='none';
+  document.getElementById('tRegGender').value='';document.getElementById('tRegDept').value='';
+  document.getElementById('tRegPhotoCircle').innerHTML=ic('camera');delete ps['tRegPhotoBase64'];
+  toast(`${name} registered. Sign in with ${id}`);switchScreen('loginScreen');setTab('teacher');
+}
+
+// ══ LOGIN ══
+function doLogin(){
+  const rawId=_v('loginId').replace(/\s/g,''),id=rawId.toUpperCase(),idOrig=rawId,pass=_v('loginPass').replace(/\s/g,'');
+  const err=document.getElementById('loginErr');err.style.display='none';
+  if(!id||!pass){err.textContent='Enter your ID and password.';err.style.display='block';return;}
+
+  // Admin — no Firebase needed
+  if(tab==='admin'&&id===ADMIN.id&&pass===ADMIN.pass){role='admin';user='ADMIN';showAdmin();return;}
+
+  // Show loading
+  const btn = document.getElementById('loginBtn');
+  if(btn){btn.textContent='Signing in…';btn.disabled=true;}
+  err.style.display='none';
+
+  const loginTab = tab; // the tab may be clicked again while loading
+  function tryLogin(){
+    if(btn){btn.textContent='Sign in';btn.disabled=false;}
+    if(loginTab==='teacher'){const t=teachers[id]||teachers[idOrig];if(t&&t.pass===pass){role='teacher';user=teachers[id]?id:idOrig;showTeacher();return;}}
+    if(loginTab==='student'){const s=students[id]||students[idOrig];if(s&&s.pass===pass){const uid=students[id]?id:idOrig;role='student';user=uid;showStudent(uid);return;}}
+    err.textContent='Wrong ID or password. Check that the right role is chosen above.';err.style.display='block';
+  }
+
+  // Load latest data from Firebase first, then login
+  loadFromFirebase(()=> tryLogin());
+}
+function logout(){closeFaceModal();role=null;user=null;stopFirebase();closeTeacherProfile();switchScreen('loginScreen');document.getElementById('loginId').value='';document.getElementById('loginPass').value='';togglePass(false);setTab('student');}
+
+// ══ SCREENS ══
+function switchScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');scrollTo(0,0);}
+// Pages inside the teacher and admin screens (left menu / bottom menu on phones)
+function goView(screen,view){
+  const sc=document.getElementById(screen);
+  sc.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.dataset.view===view));
+  sc.querySelectorAll('.nav-btn').forEach(b=>{
+    const on=b.dataset.go===view;
+    b.classList.toggle('active',on);
+    if(on){ b.setAttribute('aria-current','page'); sc.querySelector('.topbar-title').textContent=b.textContent; } else b.removeAttribute('aria-current');
+  });
+  sc.querySelector('.topbar-date').textContent=new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'});
+  scrollTo(0,0);
+}
+
+// ══ SHARED PIECES ══
+const ic=n=>`<svg class="i"><use href="#i-${n}"/></svg>`;
+const avatar=p=>`<div class="ava">${p.photo?`<img src="${p.photo}" alt="">`:(p.name||'?')[0].toUpperCase()}</div>`;
+const empty=t=>`<div class="empty">${t}</div>`;
+const MIN_PCT=75;
+// pct is null when no class was held yet, so nobody shows a red "0%" on day one
+function stats(recs){
+  const total=recs.length, pres=recs.filter(r=>r.status==='Present').length, pct=total?Math.floor(pres/total*100+1e-9):null;
+  const ok=total&&pres/total>=MIN_PCT/100;
+  return {total,pres,abs:total-pres,pct,level:!total?'':ok?'safe':pct>=60?'warn':'low',
+    need:total&&!ok?Math.ceil((0.75*total-pres)/0.25):0, spare:ok?Math.floor(pres/0.75-total+1e-9):0};
+}
+const pctText=s=>s.pct===null?'—':s.pct+'%';
+const meter=(s,cls='')=>`<div class="meter ${s.level} ${cls}"><i style="width:${s.pct||0}%"></i></div>`;
+const plural=(n,w,many)=>`${n} ${n===1?w:many||w+'s'}`;
+function advice(s){
+  if(!s.total) return 'No classes yet';
+  if(s.need) return `Attend the next ${plural(s.need,'class','classes')} to reach 75%`;
+  return s.spare?`Can miss ${plural(s.spare,'class','classes')} and stay above 75%`:'Missing the next class takes it below 75%';
+}
+const statusPill=st=>st==='Present'?`<span class="pill present">${ic('check')}Present</span>`:`<span class="pill absent">${ic('x')}Absent</span>`;
+const isToday=r=>{const d=recDate(r.timestamp);return !!d&&d.toDateString()===new Date().toDateString();};
+const classTime=t=>{const p=parseClassTime(t);return p?to12h(p.start)+' – '+to12h(p.end):t||'';};
+const pctCell=s=>`<b style="color:var(--text)">${pctText(s)}</b>${s.total?meter(s,'mini'):''}`;
+
+function recentRows(recs){
+  return recs.length?[...recs].sort((a,b)=>recTime(b)-recTime(a)).slice(0,6).map(r=>`<div class="row"><div class="grow">
+    <div class="row-t">${r.name||r.studentId}</div><div class="row-s">${r.subjectName||'General'} · ${r.timestamp}</div></div>${statusPill(r.status)}</div>`).join('')
+    :empty('No attendance recorded yet.');
+}
+function lowStudents(list){
+  return list.map(([id,s])=>({id,s,st:stats(attendance.filter(r=>r.studentId===id))})).filter(x=>x.st.need).sort((a,b)=>a.st.pct-b.st.pct);
+}
+function lowRows(low,open){
+  return low.length?low.slice(0,8).map(({id,s,st})=>`<${open?`button class="row" onclick="openAdminStuAtt('${id}')"`:'div class="row"'}>${avatar(s)}<div class="grow">
+    <div class="row-t">${s.name}</div><div class="row-s">Needs ${plural(st.need,'more class','more classes')} in a row</div></div><span class="pill ${st.level}">${st.pct}%</span></${open?'button':'div'}>`).join('')
+    +(low.length>8?`<div class="row-s" style="padding-top:.7rem;">and ${low.length-8} more</div>`:'')
+    :empty('Nobody is below 75%.');
+}
+const isBreak=sub=>/\b(break|lunch|interval|recess)\b/i.test(sub.name||'');   // same rule as the face server
+// Today's classes from the timetable; extra(sub, state) gives the text on the right
+function todayRows(subs,extra){
+  const now=new Date(), day=WEEK[(now.getDay()+6)%7], hm=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
+  const list=subs.map(sub=>({sub,t:parseClassTime(sub.time)})).filter(x=>x.t&&parseDays(x.sub.days).includes(day)).sort((a,b)=>a.t.start<b.t.start?-1:1);
+  return list.length?list.map(({sub,t})=>{
+    const state=hm<t.start?'later':hm<=t.end?'now':'done';
+    return `<div class="row"><div class="row-time">${to12h(t.start)}<br>${to12h(t.end)}</div><div class="grow"><div class="row-t">${sub.name}</div><div class="row-s">${sub.code||''}</div></div>${extra(sub,state)}</div>`;
+  }).join(''):empty('No classes today.');
+}
+// One row per subject with its attendance bar (student home, student page, admin page)
+function subjectRows(recs,subs){
+  return subs.length?subs.map(sub=>{
+    const s=stats(recs.filter(r=>r.subjectId===sub.id));
+    return `<div class="sub-item"><div class="sub-head"><div><b>${sub.name}</b><div class="row-s">${[sub.code,classTime(sub.time)].filter(Boolean).join(' · ')}</div></div><span class="sub-pct">${pctText(s)}</span></div>
+      ${s.total?meter(s):''}<div class="sub-foot"><span>${s.total?`${s.pres} of ${plural(s.total,'class','classes')}`:''}</span><span>${advice(s)}</span></div></div>`;
+  }).join(''):empty('No subjects yet.');
+}
+function logRows(recs){
+  return recs.length?[...recs].sort((a,b)=>recTime(b)-recTime(a)).map(r=>`<div class="row"><div class="grow"><div class="row-t">${r.subjectName||'General'}</div>
+    <div class="row-s">${r.timestamp}</div></div>${statusPill(r.status)}</div>`).join(''):empty('No classes recorded yet.');
+}
+function monthRows(recs){
+  const months={};
+  [...recs].sort((a,b)=>recTime(b)-recTime(a)).forEach(r=>{
+    const d=recDate(r.timestamp), k=d?d.toLocaleDateString('en-IN',{month:'long',year:'numeric'}):'Unknown date';
+    (months[k]=months[k]||[]).push(r);
+  });
+  return recs.length?Object.entries(months).map(([k,list])=>{const s=stats(list);
+    return `<div class="sub-item"><div class="sub-head"><b>${k}</b><span class="sub-pct">${pctText(s)}</span></div>${meter(s)}<div class="sub-foot"><span>${s.pres} present, ${s.abs} absent</span></div></div>`;
+  }).join(''):empty('No classes recorded yet.');
+}
+function overallBlock(recs){
+  const s=stats(recs);
+  if(!s.total) return empty('No classes recorded yet.');
+  const cell=(l,v)=>`<div><div class="stat-lbl">${l}</div><div class="stat-val">${v}</div></div>`;
+  return `<div class="stat-lbl">Overall attendance</div><div style="font-size:3rem;font-weight:700;line-height:1.1;">${s.pct}%</div>${meter(s)}
+    <p style="margin:.8rem 0 1.2rem;"><span class="pill ${s.level}">${s.need?'Below 75%':'Safe'}</span></p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:1rem;">${cell('Present',s.pres)}${cell('Absent',s.abs)}${cell('Total classes',s.total)}${s.need?cell('Needed for 75%',s.need+' more'):cell('Can miss',s.spare)}</div>`;
+}
+function lowSubjectRows(list){
+  return list.map(({sub,s})=>`<div class="sub-item"><div class="sub-head"><b>${sub.name}</b><span class="sub-pct">${s.pct}%</span></div>${meter(s)}<div class="sub-foot"><span>${s.pres} of ${plural(s.total,'class','classes')}</span><span>${advice(s)}</span></div></div>`).join('');
+}
+function showAdmin(){switchScreen('adminScreen');goView('adminScreen','home');initFirebase();loadFromFirebase(ok=>{if(ok&&role==='admin')refreshAdminView();});refreshAdminView();loadSmsKeyStatus();}
+function showTeacher(){switchScreen('teacherScreen');goView('teacherScreen','home');showRegForm(false);teacherViewSem='';setSubjectForm(null);clearLogFilters();initFirebase();refreshTopbar();refreshTeacherView();refreshSubjectList();refreshTimetableUploadUI();}
+function showStudent(id){switchScreen('studentScreen');loadStudentView(id);fbStudentId=id;initFirebase();}
+
+// ══ TOPBAR ══
+function refreshTopbar(){
+  const t=teachers[user];if(!t)return;
+  document.getElementById('teacherTopAvatar').innerHTML=t.photo?`<img src="${t.photo}" alt="">`:t.name[0].toUpperCase();
+}
+
+// ══ TEACHER PROFILE PANEL ══
+function openTeacherProfile(){
+  const t=teachers[user];if(!t)return;
+  const ph=document.getElementById('tProfilePhoto');
+  ph.innerHTML=t.photo?`<img src="${t.photo}" alt="">`:t.name[0].toUpperCase();
+  document.getElementById('tProfileName').textContent=t.name;
+  document.getElementById('tProfileId').textContent=user;
+  document.getElementById('tProfileDetails').innerHTML=[
+    {l:'Department',v:t.dept||'—'},{l:'Phone',v:t.phone||'—'},
+    {l:'Date of Birth',v:t.dob?new Date(t.dob).toLocaleDateString('en-IN'):'—'},{l:'Gender',v:t.gender||'—'},
+    {l:'Address',v:t.address||'—',full:true},{l:'City',v:t.city||'—'},{l:'State',v:t.state||'—'},
+    {l:'Joined',v:t.registeredAt||'—'},
+  ].map(f=>`<div class="${f.full?'full':''}"><div class="d-lbl">${f.l}</div><div class="d-val">${f.v}</div></div>`).join('');
+  document.getElementById('tProfileOverlay').classList.add('open');
+}
+function closeTeacherProfile(){document.getElementById('tProfileOverlay').classList.remove('open');}
+function openSelfEditTeacher(){closeTeacherProfile();openEditTeacherModal(user);}
+
+// ══ REGISTER STUDENT ══
+function registerStudent(){
+  const name=_v('regName'),id=_v('regId').replace(/\s/g,'').toUpperCase(),dob=_v('regDob'),
+    gender=_v('regGender'),father=_v('regFather'),mother=_v('regMother'),dept=_v('regDept'),
+    pass=_v('regPass').replace(/\s/g,''),address=_v('regAddress'),city=_v('regCity'),state=_v('regState');
+  const err=document.getElementById('regErr');err.style.display='none';
+  if(!name||!id||!dob||!gender||!father||!mother||!dept||!pass||!address||!city||!state){
+    err.textContent='Fill in all the fields.';err.style.display='block';return;}
+  if(!/^[A-Z0-9-]+$/.test(id)){err.textContent='ID: letters and numbers only (no . / _ # etc).';err.style.display='block';return;}
+  if(students[id]||teachers[id]||id==='ADMIN'){err.textContent='This ID already exists!';err.style.display='block';return;}
+  if(pass.length<4){err.textContent='Password must be at least 4 characters.';err.style.display='block';return;}
+  students[id]={name,pass,dept,dob,age:age(dob),gender,father,mother,address,city,state,
+    photo:ps['regPhotoBase64']||'',registeredBy:user,registeredByName:teachers[user].name,registeredTs:Date.now()};
+  const regPhoto=ps['regPhotoBase64'];
+  save({['students/'+id]:students[id], ...(regPhoto?faceUploadChanges(id,[{photo:regPhoto}]):{})});delete ps['regPhotoBase64'];
+  ['regName','regId','regDob','regFather','regMother','regDept','regPass','regAddress','regCity','regState'].forEach(f=>document.getElementById(f).value='');
+  document.getElementById('regGender').value='';document.getElementById('regPhotoCircle').innerHTML=ic('camera');showRegForm(false);
+  refreshTeacherView();toast(`${name} registered`);
+  openFaceModal(id); // next step: face photos
+}
+function age(dob){return dob?Math.floor((Date.now()-new Date(dob))/(365.25*24*3600*1000)):'—';}
+
+// ══ SIMULATE ══
+function simulateScan(){
+  const id=_v('simStudent'),status=_v('simStatus'),subjectId=_v('simSubject');
+  if(!id){toast('Register a student first','err');return;}
+  if(!subjectId){toast('Choose a subject first','err');return;}
+  if(status==='Absent'&&isLeave(user,new Date())){toast('Today is a leave day, so nobody can be absent','err');return;}
+  // find subject details
+  const sub=getActiveSubs(user).find(s=>s.id===subjectId)||{name:'General',code:'',time:''};
+  upsertAttendance({
+    timestamp:nowStamp(),
+    studentId:id,name:students[id].name,status,markedBy:user,
+    subjectId:sub.id,subjectName:sub.name,subjectCode:sub.code,subjectTime:sub.time
+  });
+  refreshTeacherView();refreshAdminView();
+  toast(`${students[id].name}: ${status} in ${sub.name}`);
+}
+
+// ══ TEACHER VIEW ══
+function refreshTeacherView(){
+  const all=Object.entries(students).filter(([,v])=>v.registeredBy===user);
+  const q=(_v('searchStudent')||'').toLowerCase();
+  const mine=all.filter(([id,v])=>id.toLowerCase().includes(q)||v.name.toLowerCase().includes(q));
+  document.getElementById('teacherStudentTable').innerHTML=mine.length?mine.map(([id,s])=>`<tr>
+      <td><div class="who">${avatar(s)}<div><b>${s.name}</b><small class="mono">${id}</small></div></div></td>
+      <td class="hide-sm">${s.dept}</td>
+      <td class="r">${pctCell(stats(attendance.filter(r=>r.studentId===id)))}</td>
+      <td class="full"><div class="acts"><button class="act-btn" onclick="openFaceModal('${id}')">${ic('camera')}<span data-face="${id}">${faceLabel(id)}</span></button>
+        <button class="act-btn" onclick="openEditStudentModal('${id}')">${ic('edit')}Edit</button></div></td></tr>`).join('')
+    :`<tr><td colspan="4">${empty(all.length?'No student matches this search.':'No students yet. Use “Register student” to add the first one.')}</td></tr>`;
+
+  // keep what is already chosen: this runs again on every live update
+  fillSelect('simStudent',all.length?all.map(([id,s])=>[id,`${s.name} (${id})`]):[['','No students yet']]);
+  const subs=getActiveSubs(user);
+  fillSelect('simSubject',[['',subs.length?'Select subject':'No subjects in this semester'],...subs.map(s=>[s.id,s.name+(s.code?` (${s.code})`:'')])]);
+
+  const ids=new Set(all.map(([id])=>id)), myAtt=attendance.filter(r=>ids.has(r.studentId));
+  const names=new Map(myAtt.map(r=>[r.subjectId||r.subjectName||'',r.subjectName||'General']));
+  fillSelect('logSubject',[['','All subjects'],...[...names].filter(([k])=>k)]);
+  refreshLog();
+  refreshLeaves();
+  refreshTeacherHome();
+  refreshSubjectList();
+}
+function fillSelect(id,options){
+  const el=document.getElementById(id), was=el.value;
+  el.innerHTML=options.map(([v,t])=>`<option value="${v}">${t}</option>`).join('');
+  if(options.some(([v])=>v===was)) el.value=was;
+}
+function refreshTeacherHome(){
+  const all=Object.entries(students).filter(([,v])=>v.registeredBy===user), ids=new Set(all.map(([id])=>id));
+  const myAtt=attendance.filter(r=>ids.has(r.studentId)), today=myAtt.filter(isToday), low=lowStudents(all);
+  const set=(id,v)=>document.getElementById(id).textContent=v;
+  set('tStatStudents',all.length);
+  set('tStatPresent',new Set(today.filter(r=>r.status==='Present').map(r=>r.studentId)).size);
+  set('tStatAbsent',today.filter(r=>r.status==='Absent').length);
+  set('tStatLow',low.length);
+  document.getElementById('tTodayClasses').innerHTML=todayRows(getActiveSubs(user),(sub,state)=>{
+    if(isLeave(user,new Date())) return '<span class="pill">Leave</span>';
+    const n=today.filter(r=>r.subjectId===sub.id&&r.status==='Present').length;
+    return (state==='later'||isBreak(sub)?'':`<span class="row-s">${n} of ${all.length} present</span>`)+
+      `<span class="pill ${state==='now'?'now':''}">${{later:'Later',now:'Now',done:'Done'}[state]}</span>`;
+  });
+  document.getElementById('tLowList').innerHTML=lowRows(low);
+  document.getElementById('tRecent').innerHTML=recentRows(myAtt);
+}
+// "Now / Later / Done" follow the clock
+setInterval(()=>{ if(role==='teacher') refreshTeacherHome(); if(role==='student'&&user) loadStuSubjectCards(user); },60000);
+
+function filteredLog(){
+  const q=_v('logSearch').toLowerCase(), sub=_v('logSubject'), st=_v('logStatus'), date=_v('logDate');
+  const day=date?new Date(date+'T00:00').toDateString():'';
+  return attendance.filter(r=>students[r.studentId]&&students[r.studentId].registeredBy===user
+    &&(!q||r.studentId.toLowerCase().includes(q)||(r.name||'').toLowerCase().includes(q))
+    &&(!sub||(r.subjectId||r.subjectName)===sub)&&(!st||r.status===st)
+    &&(!day||(recDate(r.timestamp)||new Date(0)).toDateString()===day)).sort((a,b)=>recTime(b)-recTime(a));
+}
+const LOG_MAX=200;
+let logShown=[]; // records on screen, in row order
+function refreshLog(){
+  const list=filteredLog();
+  logShown=list.slice(0,LOG_MAX);
+  document.getElementById('logCount').textContent=plural(list.length,'record')+(list.length>LOG_MAX?`, newest ${LOG_MAX} shown`:'');
+  document.getElementById('teacherAttTable').innerHTML=list.length?logShown.map((r,i)=>`<tr>
+    <td><div class="who"><div><b>${r.name}</b><small class="mono">${r.studentId}</small></div></div></td>
+    <td class="what">${r.subjectName||'General'}<small>${classTime(r.subjectTime)}</small></td>
+    <td class="mono when">${r.timestamp}${r.correctedAt?`<small title="${r.correctedAt}">Corrected by teacher</small>`:''}</td><td>${statusPill(r.status)}</td>
+    <td class="fix"><div class="acts"><button class="act-btn" onclick="correctLog(${i})">${ic('edit')}Make ${r.status==='Present'?'absent':'present'}</button></div></td></tr>`).join('')
+    :`<tr><td colspan="5">${empty('No records match.')}</td></tr>`;
+}
+// Same class, same date, only the status changes. source 'teacher': the face
+// server replaces only its own auto-absent records, so the correction stays.
+function correctLog(i){
+  const r=logShown[i];
+  if(!r) return;
+  const status=r.status==='Present'?'Absent':'Present';
+  if(status==='Absent'&&isLeave(user,recDate(r.timestamp))){toast('That is a leave day, so nobody can be absent','err');return;}
+  upsertAttendance({...r,status,markedBy:user,source:'teacher',correctedAt:nowStamp()});
+  refreshTeacherView();
+  toast(`${r.name}: ${status} in ${r.subjectName||'General'}, ${r.timestamp.split(',')[0]}`);
+}
+// ══ LEAVE DAYS ══ (the face server skips these dates too)
+function refreshLeaves(){
+  const mine=Object.keys(leaves[user]||{}).sort().reverse();
+  document.getElementById('leaveList').innerHTML=mine.length?mine.map(k=>`<div class="row"><div class="grow"><div class="row-t">${leaveText(k)}</div></div>
+    <button class="act-btn" onclick="cancelLeave('${k}')">Cancel leave</button></div>`).join(''):empty('No leave days yet.');
+}
+const leaveText=k=>new Date(k+'T00:00').toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+function addLeave(){
+  const k=_v('leaveDate');
+  if(!k){toast('Choose the date','err');return;}
+  if(leaves[user]&&leaves[user][k]){toast('This date is already a leave day','err');return;}
+  if(!leaves[user]) leaves[user]={};
+  leaves[user][k]={};
+  const absents=attendance.filter(isLeaveAbsent).filter(r=>dayKey(recDate(r.timestamp))===k);
+  leaves[user][k]={at:nowStamp(),absents};
+  const drop=arr=>arr.filter(r=>!isLeaveAbsent(r));
+  attendance=drop(attendance);
+  save({[`leaves/${user}/${k}`]:leaves[user][k]});
+  if(absents.length) changeCloudAttendance(drop);
+  document.getElementById('leaveDate').value='';
+  refreshTeacherView();
+  toast(`Leave: ${leaveText(k)}`+(absents.length?`. ${plural(absents.length,'absent mark')} removed`:''));
+}
+function cancelLeave(k){
+  const back=cleanRecs((leaves[user][k]||{}).absents);
+  delete leaves[user][k];
+  const add=arr=>{ const have=new Set(arr.map(recKeyOf)); return [...arr,...back.filter(r=>!have.has(recKeyOf(r)))].sort((a,b)=>recTime(b)-recTime(a)); };
+  attendance=add(attendance);
+  save({[`leaves/${user}/${k}`]:null});
+  if(back.length) changeCloudAttendance(add);
+  refreshTeacherView();
+  toast('Leave cancelled'+(back.length?`. ${plural(back.length,'absent mark')} put back`:''));
+}
+function clearLogFilters(){ ['logSearch','logSubject','logStatus','logDate'].forEach(id=>document.getElementById(id).value=''); refreshLog(); }
+function showRegForm(on){
+  document.getElementById('regSec').style.display=on?'block':'none';
+  if(on){ scrollTo(0,0); document.getElementById('regName').focus({preventScroll:true}); }
+}
+
+// ══ ADMIN VIEW ══
+// Track which teacher cards are expanded
+let adminExpandedTeachers = new Set();
+
+function refreshAdminView(){
+  const set=(id,v)=>document.getElementById(id).textContent=v, all=Object.entries(students);
+  set('aStatStudents',all.length);
+  set('aStatTeachers',Object.keys(teachers).length);
+  set('aStatRecords',attendance.length);
+  set('aStatPresent',new Set(attendance.filter(r=>r.status==='Present'&&isToday(r)).map(r=>r.studentId)).size);
+  document.getElementById('adminRecent').innerHTML=recentRows(attendance);
+  document.getElementById('adminLow').innerHTML=lowRows(lowStudents(all),true);
+
+  const pctOf=id=>stats(attendance.filter(r=>r.studentId===id));
+  const hit=(q,id,p)=>[id,p.name,p.dept].some(x=>(x||'').toLowerCase().includes(q));
+  const acts=(id,kind)=>`<button class="act-btn" aria-label="Edit" title="Edit" onclick="openEdit${kind}Modal('${id}')">${ic('edit')}</button>
+    <button class="act-btn danger" aria-label="Delete" title="Delete" onclick="delete${kind}('${id}')">${ic('trash')}</button>`;
+
+  const tq=_v('adminSearchTeacher').toLowerCase(), tl=Object.entries(teachers).filter(([id,t])=>hit(tq,id,t));
+  document.getElementById('adminTeacherCards').innerHTML=tl.length?tl.map(([tid,t])=>{
+    const kids=all.filter(([,s])=>s.registeredBy===tid), open=adminExpandedTeachers.has(tid);
+    return `<div class="row"><button class="row grow" style="border:none;padding:0;" aria-expanded="${open}" id="tchBtn_${tid}" onclick="adminToggleTeacher('${tid}')">${avatar(t)}<div class="grow">
+        <div class="row-t">${t.name}</div><div class="row-s">${[tid,t.dept,plural(kids.length,'student')].filter(Boolean).join(' · ')}</div></div>
+        <span id="tchArrow_${tid}" style="display:grid;transform:${open?'rotate(180deg)':'none'}">${ic('down')}</span></button><div class="acts">${acts(tid,'Teacher')}</div></div>
+      <div id="tchStudents_${tid}" style="display:${open?'block':'none'};padding:.2rem 0 1rem 3.2rem;">${kids.length?kids.map(([sid,s])=>
+        `<button class="row" onclick="openAdminStuAtt('${sid}')"><div class="grow"><div class="row-t">${s.name}</div><div class="row-s mono">${sid}</div></div><b>${pctText(pctOf(sid))}</b>${ic('next')}</button>`).join('')
+        :'<div class="row-s">No students registered yet</div>'}</div>`;
+  }).join(''):empty('No teacher matches this search.');
+
+  const sq=_v('adminSearchStudent').toLowerCase(), sl=all.filter(([id,s])=>hit(sq,id,s));
+  document.getElementById('adminStudentTable').innerHTML=sl.length?sl.map(([id,s])=>`<tr style="cursor:pointer;" onclick="openAdminStuAtt('${id}')">
+      <td><div class="who">${avatar(s)}<div><b>${s.name}</b><small class="mono">${id}</small></div></div></td>
+      <td class="hide-sm">${s.dept}</td><td class="hide-sm">${s.registeredByName||s.registeredBy||'—'}</td>
+      <td class="r">${pctCell(pctOf(id))}</td>
+      <td class="full" onclick="event.stopPropagation()"><div class="acts"><button class="act-btn" onclick="openAdminStuAtt('${id}')">View</button>${acts(id,'Student')}</div></td></tr>`).join('')
+    :`<tr><td colspan="5">${empty(all.length?'No student matches this search.':'No students yet.')}</td></tr>`;
+}
+
+function adminToggleTeacher(tid){
+  const open=!adminExpandedTeachers.has(tid);
+  open?adminExpandedTeachers.add(tid):adminExpandedTeachers.delete(tid);
+  document.getElementById('tchStudents_'+tid).style.display=open?'block':'none';
+  document.getElementById('tchArrow_'+tid).style.transform=open?'rotate(180deg)':'none';
+  document.getElementById('tchBtn_'+tid).setAttribute('aria-expanded',open);
+}
+
+// ══ FACE PHOTOS ══ (checked and stored by face_server.py)
+const MAX_FACE_PHOTOS = 5;
+let faceStatus = {};   // {studentId: {count, error, pending}} from the face server
+let faceModalId = '';
+
+function faceLabel(id){
+  const st=faceStatus[id]||{};
+  if(st.pending) return 'Checking…';
+  if(st.count) return plural(Number(st.count),'face photo');
+  return st.error?'Photo problem':'Add face';
+}
+function paintFaceStatus(){
+  document.querySelectorAll('[data-face]').forEach(b=>{ b.textContent=faceLabel(b.dataset.face); });
+  if(!faceModalId) return;
+  const st=faceStatus[faceModalId]||{};
+  document.getElementById('faceModalStatus').textContent = st.pending ? 'The face server is checking the photos…'
+    : st.count ? 'Ready: '+Number(st.count)+' / '+MAX_FACE_PHOTOS+' photos' : 'No face photos added here yet';
+  document.getElementById('faceModalError').textContent = !st.pending && st.error ? st.error : '';
+}
+function openFaceModal(id){
+  const s=students[id]; if(!s) return;
+  faceModalId=id;
+  document.getElementById('faceModalName').textContent=s.name;
+  document.getElementById('faceModalId').textContent=id;
+  document.getElementById('faceModal').classList.add('open');
+  paintFaceStatus();
+}
+function closeFaceModal(){ faceModalId=''; document.getElementById('faceModal').classList.remove('open'); }
+
+function shrinkPhoto(file){
+  return new Promise((resolve,reject)=>{
+    const url=URL.createObjectURL(file), img=new Image();
+    img.onload=()=>{
+      const k=Math.min(1,900/Math.max(img.naturalWidth,img.naturalHeight)), c=document.createElement('canvas');
+      c.width=Math.round(img.naturalWidth*k); c.height=Math.round(img.naturalHeight*k);
+      c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+      URL.revokeObjectURL(url); resolve(c.toDataURL('image/jpeg',.9));
+    };
+    img.onerror=()=>{ URL.revokeObjectURL(url); reject(new Error('bad image')); };
+    img.src=url;
+  });
+}
+// Firebase changes that hand photos (or a clear request) to the face server
+function faceUploadChanges(id, items){
+  const t=Date.now(), out={['faceStatus/'+id+'/pending']:true};
+  items.forEach((it,i)=>{ out['faceUploads/'+id+'/'+t+'_'+i]=it; });
+  return out;
+}
+async function uploadFacePhotos(input){
+  const id=faceModalId, btn=document.getElementById('faceUploadBtn');
+  let files=[...input.files]; input.value='';
+  if(!id||!files.length) return;
+  const room=MAX_FACE_PHOTOS-((faceStatus[id]||{}).count||0);
+  if(room<=0){ toast('There are already '+MAX_FACE_PHOTOS+' photos. Remove them first to add new ones.','err'); return; }
+  if(files.length>room){ files=files.slice(0,room); toast('Only '+plural(room,'more photo')+' can be added','info'); }
+  btn.disabled=true; btn.textContent='Uploading…';
+  try{
+    const items=[];
+    for(const f of files){
+      try{ items.push({photo:await shrinkPhoto(f)}); }
+      catch(e){ toast('Could not open '+f.name+'. Use a JPG or PNG photo.','err'); }
+    }
+    if(items.length){
+      await loadFirebaseSDK();
+      await getDb().ref('appdata').update(faceUploadChanges(id,items));
+      toast(plural(items.length,'photo')+' uploaded, now being checked');
+    }
+  }catch(e){ cloudSaveFailed(e); }
+  btn.disabled=false; btn.textContent='Upload photos';
+}
+function clearFacePhotos(){
+  const id=faceModalId; if(!id) return;
+  if(!confirm('Remove all face photos of '+students[id].name+'?')) return;
+  pushChanges(faceUploadChanges(id,[{action:'clear'}]));
+}
+
+// ══ EDIT STUDENT ══
+function openEditStudentModal(id){
+  const s=students[id];ps['editStuPhotoBase64']=s.photo||'';
+  document.getElementById('editStuId').value=id;document.getElementById('editStuIdShow').value=id;
+  document.getElementById('editStuName').value=s.name||'';document.getElementById('editStuDob').value=s.dob||'';
+  document.getElementById('editStuGender').value=s.gender||'';document.getElementById('editStuFather').value=s.father||'';
+  document.getElementById('editStuMother').value=s.mother||'';document.getElementById('editStuDept').value=s.dept||'';
+  document.getElementById('editStuPass').value='';document.getElementById('editStuAddress').value=s.address||'';
+  document.getElementById('editStuCity').value=s.city||'';document.getElementById('editStuState').value=s.state||'';
+  const c=document.getElementById('editStuPhotoCircle');
+  c.innerHTML=s.photo?`<img src="${s.photo}" alt="">`:s.name[0].toUpperCase();
+  document.getElementById('editStudentModal').classList.add('open');
+}
+function saveEditStudent(){
+  const id=document.getElementById('editStuId').value;
+  const name=_v('editStuName'),dept=_v('editStuDept');
+  if(!name||!dept){toast('Enter the name and department','err');return;}
+  const np=_v('editStuPass').replace(/\s/g,''),dob=_v('editStuDob');
+  students[id]={...students[id],name,dept,dob,age:age(dob),
+    gender:_v('editStuGender'),father:_v('editStuFather'),mother:_v('editStuMother'),
+    address:_v('editStuAddress'),city:_v('editStuCity'),state:_v('editStuState'),
+    photo:ps['editStuPhotoBase64']||students[id].photo||'',
+    pass:np.length>=4?np:students[id].pass};
+  save({['students/'+id]:students[id]});document.getElementById('editStudentModal').classList.remove('open');
+  refreshTeacherView();refreshAdminView();toast(`${name} saved`);
+}
+
+// ══ EDIT TEACHER ══
+function openEditTeacherModal(id){
+  const t=teachers[id];ps['editTchPhotoBase64']=t.photo||'';
+  document.getElementById('editTchId').value=id;document.getElementById('editTchIdShow').value=id;
+  document.getElementById('editTchName').value=t.name||'';document.getElementById('editTchDept').value=t.dept||'';
+  document.getElementById('editTchPhone').value=t.phone||'';document.getElementById('editTchAddress').value=t.address||'';
+  document.getElementById('editTchCity').value=t.city||'';document.getElementById('editTchState').value=t.state||'';
+  document.getElementById('editTchPass').value='';
+  const c=document.getElementById('editTchPhotoCircle');
+  c.innerHTML=t.photo?`<img src="${t.photo}" alt="">`:t.name[0].toUpperCase();
+  document.getElementById('editTeacherModal').classList.add('open');
+}
+function saveEditTeacher(){
+  const id=document.getElementById('editTchId').value;
+  const name=_v('editTchName'),dept=_v('editTchDept');
+  if(!name||!dept){toast('Enter the name and department','err');return;}
+  const np=_v('editTchPass').replace(/\s/g,'');
+  teachers[id]={...teachers[id],name,dept,phone:_v('editTchPhone'),
+    address:_v('editTchAddress'),city:_v('editTchCity'),state:_v('editTchState'),
+    photo:ps['editTchPhotoBase64']||teachers[id].photo||'',
+    pass:np.length>=4?np:teachers[id].pass};
+  save({['teachers/'+id]:teachers[id]});document.getElementById('editTeacherModal').classList.remove('open');
+  if(id===user)refreshTopbar();refreshAdminView();
+  toast(`${name} saved`);
+}
+
+// ══ DELETE ══
+// ══ DELETE WITH CONFIRM MODAL ══
+let deleteTarget = {type:'', id:''};
+
+function deleteStudent(id){
+  const s = students[id]; if(!s) return;
+  deleteTarget = {type:'student', id};
+  document.getElementById('delModalType').textContent = 'student';
+  document.getElementById('delModalName').textContent = s.name;
+  document.getElementById('delModalId').textContent   = id + ' · ' + (s.dept||'—');
+  document.getElementById('delModalWarning').textContent = 'All attendance records for this student will also be permanently deleted. This action cannot be undone.';
+  document.getElementById('deleteModal').classList.add('open');
+}
+
+function deleteTeacher(id){
+  const t = teachers[id]; if(!t) return;
+  deleteTarget = {type:'teacher', id};
+  document.getElementById('delModalType').textContent = 'teacher';
+  document.getElementById('delModalName').textContent = t.name;
+  document.getElementById('delModalId').textContent   = id + ' · ' + (t.dept||'—');
+  document.getElementById('delModalWarning').textContent = "This teacher's account will be removed. Their students will remain but will show as unregistered.";
+  document.getElementById('deleteModal').classList.add('open');
+}
+
+function confirmDelete(){
+  const {type, id} = deleteTarget;
+  if(type === 'student'){
+    const name = students[id]?.name || id;
+    delete students[id];
+    attendance = attendance.filter(r => r.studentId !== id);
+    save({['students/'+id]:null, ['faceStatus/'+id]:null, ['faceUploads/'+id]:{[Date.now()+'_0']:{action:'clear'}}});
+    changeCloudAttendance(arr=>arr.filter(r=>r.studentId!==id));
+    refreshAdminView(); refreshTeacherView();
+    toast(`${name} deleted`, 'info');
+  } else if(type === 'subject'){
+    removeSubject(id);
+  } else if(type === 'teacher'){
+    const name = teachers[id]?.name || id;
+    delete teachers[id];
+    save({['teachers/'+id]:null}); refreshAdminView();
+    toast(`${name} deleted`, 'info');
+  }
+  closeDeleteModal();
+}
+
+function closeDeleteModal(){
+  document.getElementById('deleteModal').classList.remove('open');
+  deleteTarget = {type:'', id:''};
+}
+
+// ══ OTP SYSTEM ══
+let generatedOtp = '';
+let otpTimerInterval = null;
+let otpVerified = false;
+
+function sendOtpForTeacher(){
+  const phone = _v('tRegPhone').replace(/\s/g,'');
+  const name  = _v('tRegName').trim();
+  const id    = _v('tRegId').replace(/\s/g,'').toUpperCase();
+  const dept  = _v('tRegDept').trim();
+  const pass  = _v('tRegPass').replace(/\s/g,'');
+  const pass2 = _v('tRegPass2').replace(/\s/g,'');
+  const err   = document.getElementById('tRegErr');
+  err.style.display='none';
+
+  if(!name||!id||!dept||!pass){err.textContent='Fill Name, ID, Dept, Password first!';err.style.display='block';return;}
+  if(pass.length<4){err.textContent='Password must be at least 4 characters.';err.style.display='block';return;}
+  if(pass!==pass2){err.textContent='Passwords do not match!';err.style.display='block';return;}
+  if(teachers[id]||students[id]||id==='ADMIN'){err.textContent='This ID already exists!';err.style.display='block';return;}
+  if(!phone||phone.length!==10||!/^[6-9]\d{9}$/.test(phone)){
+    err.textContent='Enter valid 10-digit Indian mobile number.';err.style.display='block';return;}
+
+  // Generate 6-digit OTP
+  generatedOtp = String(Math.floor(100000 + Math.random() * 900000));
+  otpVerified  = false;
+
+  // Show loading state
+  const sendBtn = document.querySelector('#tRegStep1 .btn');
+  if(sendBtn){ sendBtn.textContent='Sending…'; sendBtn.disabled=true; }
+
+  // ── FAST2SMS API ──
+  const apiKey = localStorage.getItem('fast2sms_key') || '';
+
+  if(apiKey){
+    // Real SMS via Fast2SMS
+    fetch('https://www.fast2sms.com/dev/bulkV2?authorization='+apiKey
+      +'&variables_values='+generatedOtp
+      +'&route=otp&numbers='+phone, {method:'GET'})
+    .then(r=>r.json())
+    .then(data=>{
+      if(sendBtn){sendBtn.textContent='Send OTP';sendBtn.disabled=false;}
+      if(data.return===true){
+        showOtpModal(phone, false); // real mode - hide demo hint
+        toast('OTP sent to +91 '+phone.slice(0,5)+'XXXXX');
+      } else {
+        toast('SMS failed: '+(data.message||'API error')+'. Using demo mode.','err');
+        showOtpModal(phone, true);
+      }
+    })
+    .catch(()=>{
+      if(sendBtn){sendBtn.textContent='Send OTP';sendBtn.disabled=false;}
+      toast('Network error. Using demo mode.','err');
+      showOtpModal(phone, true);
+    });
+  } else {
+    // No API key — demo mode
+    if(sendBtn){sendBtn.textContent='Send OTP';sendBtn.disabled=false;}
+    showOtpModal(phone, true);
+  }
+}
+
+function showOtpModal(phone, demoMode){
+  document.getElementById('otpPhoneDisplay').textContent = '+91 ' + phone.replace(/(\d{5})(\d{5})/, '$1 $2');
+  // Show/hide demo hint
+  const hint = document.getElementById('demoOtpHint');
+  if(hint) hint.style.display = demoMode ? 'block' : 'none';
+  document.getElementById('demoOtpCode').textContent = generatedOtp;
+  // Clear OTP boxes
+  for(let i=0;i<6;i++) document.getElementById('otp'+i).value='';
+  document.getElementById('otpErr').style.display='none';
+  document.getElementById('resendLink').classList.add('disabled');
+  document.getElementById('otpModal').classList.add('open');
+  startOtpTimer(120);
+  setTimeout(()=>document.getElementById('otp0').focus(), 300);
+}
+
+function startOtpTimer(seconds){
+  clearInterval(otpTimerInterval);
+  let remaining = seconds;
+  const el = document.getElementById('otpTimerText');
+  const resend = document.getElementById('resendLink');
+  otpTimerInterval = setInterval(()=>{
+    remaining--;
+    const m = String(Math.floor(remaining/60)).padStart(2,'0');
+    const s = String(remaining%60).padStart(2,'0');
+    if(el) el.textContent = m+':'+s;
+    if(remaining <= 0){
+      clearInterval(otpTimerInterval);
+      if(el) el.textContent = 'Expired';
+      generatedOtp = ''; // expired code must stop working
+      if(resend) resend.classList.remove('disabled');
+    }
+  }, 1000);
+}
+
+function resendOtp(){
+  generatedOtp = String(Math.floor(100000 + Math.random() * 900000));
+  const phone = _v('tRegPhone').replace(/\s/g,'');
+  const apiKey = localStorage.getItem('fast2sms_key') || '';
+  document.getElementById('resendLink').classList.add('disabled');
+  document.getElementById('otpErr').style.display='none';
+  for(let i=0;i<6;i++) document.getElementById('otp'+i).value='';
+  startOtpTimer(120);
+  if(apiKey && phone){
+    fetch('https://www.fast2sms.com/dev/bulkV2?authorization='+apiKey
+      +'&variables_values='+generatedOtp+'&route=otp&numbers='+phone,{method:'GET'})
+    .then(r=>r.json())
+    .then(d=>{
+      if(d.return===true){ toast('OTP sent again'); }
+      else { document.getElementById('demoOtpCode').textContent=generatedOtp; document.getElementById('demoOtpHint').style.display='block'; toast('SMS failed. Check demo OTP.','err'); }
+    }).catch(()=>{ document.getElementById('demoOtpCode').textContent=generatedOtp; document.getElementById('demoOtpHint').style.display='block'; toast('Network error.','err'); });
+  } else {
+    document.getElementById('demoOtpCode').textContent = generatedOtp;
+    toast('New demo code created');
+  }
+}
+
+function otpInput(el, idx){
+  el.value = el.value.replace(/[^0-9]/g,'');
+  if(el.value && idx < 5) document.getElementById('otp'+(idx+1)).focus();
+  // Auto verify when all filled
+  const all = Array.from({length:6},(_,i)=>document.getElementById('otp'+i).value).join('');
+  if(all.length===6) setTimeout(verifyOtp, 200);
+}
+
+function otpKey(el, idx, e){
+  if(e.key==='Backspace'&&!el.value&&idx>0) document.getElementById('otp'+(idx-1)).focus();
+}
+
+function verifyOtp(){
+  const entered = Array.from({length:6},(_,i)=>document.getElementById('otp'+i).value).join('');
+  const err = document.getElementById('otpErr');
+  if(entered.length<6){err.textContent='Enter all 6 digits.';err.style.display='block';return;}
+  if(entered !== generatedOtp){
+    err.textContent='That code is not right. Try again.';err.style.display='block';
+    for(let i=0;i<6;i++){
+      const b=document.getElementById('otp'+i);
+      b.style.borderColor='var(--danger)';b.style.background='var(--dangerl)';
+      setTimeout(()=>{b.style.borderColor='';b.style.background='';},1200);
+    }
+    return;
+  }
+  // OTP correct!
+  clearInterval(otpTimerInterval);
+  otpVerified = true;
+  document.getElementById('otpModal').classList.remove('open');
+  document.getElementById('tRegStep1').style.display='none';
+  document.getElementById('tRegStep2').style.display='block';
+  toast('Phone verified');
+}
+
+function closeOtpModal(){
+  document.getElementById('otpModal').classList.remove('open');
+  clearInterval(otpTimerInterval);
+}
+
+// ══ STUDENT VIEW ══
+function loadStudentView(id){
+  const s=students[id];
+  if(!s) return;
+
+  // Header mini card
+  const hp=document.getElementById('stuHeaderPhoto');
+  if(hp){
+    if(s.photo){hp.innerHTML=`<img src="${s.photo}" alt="">`;}
+    else{hp.textContent=s.name[0].toUpperCase();}
+  }
+  const hn=document.getElementById('stuHeaderName'); if(hn)hn.textContent=s.name;
+  const hu=document.getElementById('stuHeaderUni');  if(hu)hu.textContent=s.dept;
+  const hm=document.getElementById('stuHeaderMeta'); if(hm)hm.textContent=id;
+
+  // Info rows
+  const dob=s.dob?new Date(s.dob).toLocaleDateString('en-IN'):'—';
+  const ageVal=s.dob?age(s.dob)+' years':'—';
+  const set=(eid,v)=>{const el=document.getElementById(eid);if(el)el.textContent=v;};
+  set('si-id',id); set('si-dob',dob); set('si-age',ageVal);
+  set('si-gender',s.gender||'—'); set('si-dept',s.dept||'—');
+  set('si-father',s.father||'—'); set('si-mother',s.mother||'—');
+  set('si-address',s.address||'—'); set('si-city',s.city||'—');
+  set('si-state',s.state||'—');
+  set('si-teacher',s.registeredByName||s.registeredBy||'—');
+
+  // Load subject cards
+  loadStuSubjectCards(id);
+}
+
+function loadStuSubjectCards(id){
+  const s=students[id];
+  if(!s) return;
+  let subs=getActiveSubs(s.registeredBy);
+  if(!subs.length) subs=getActiveSubs('TCH001');
+  const recs=attendance.filter(r=>r.studentId===id), all=stats(recs);
+  document.getElementById('stuSubjectCards').innerHTML=subjectRows(recs,subs);
+  document.getElementById('stuTotal').innerHTML=`<span class="muted">Overall attendance</span><b>${pctText(all)}</b>${all.total?`<span class="pill ${all.level}">${all.need?'Below 75%':'Safe'}</span>`:'<span class="muted">No classes yet</span>'}`;
+  document.getElementById('stuToday').innerHTML=todayRows(subs,(sub,state)=>{
+    const r=recs.find(x=>x.subjectId===sub.id&&isToday(x));
+    return r?statusPill(r.status):isLeave(s.registeredBy,new Date())?'<span class="pill">Leave</span>':isBreak(sub)?'<span class="pill">Break</span>':`<span class="pill ${state==='now'?'now':''}">${{later:'Later',now:'Now',done:'Not marked'}[state]}</span>`;
+  });
+}
+
+// ══ CSV ══
+function exportCSV(){
+  const list=filteredLog();
+  if(!list.length){toast('Nothing to download','err');return;}
+  const rows=[['Marked at','Student ID','Name','Subject','Subject code','Class time','Status'],
+    ...list.map(r=>[r.timestamp,r.studentId,r.name,r.subjectName,r.subjectCode,classTime(r.subjectTime),r.status])];
+  const a=document.createElement('a');
+  // \uFEFF: without it Excel shows "–" and Tamil names as junk
+  a.href=URL.createObjectURL(new Blob(['\uFEFF'+rows.map(r=>r.map(c=>`"${String(c??'').replace(/"/g,'""')}"`).join(',')).join('\r\n')],{type:'text/csv'}));
+  a.download='attendance_'+new Date().toLocaleDateString('en-IN').replace(/\//g,'-')+'.csv';
+  a.click();toast(plural(list.length,'record')+' downloaded');
+}
+
+// ══ TOAST ══
+let toastTimer=0;
+function toast(msg,type=''){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.className=`show toast-${type||'green'}`;
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.className='',type==='err'?5000:3400);
+}
+
+
+// ══ PWA INSTALL ══
+let deferredPrompt = null;
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  // Show banner after 2 seconds
+  setTimeout(() => {
+    const banner = document.getElementById('installBanner');
+    if(banner) banner.classList.add('show');
+  }, 2000);
+});
+
+function installApp() {
+  const banner = document.getElementById('installBanner');
+  if(deferredPrompt) {
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(choice => {
+      if(choice.outcome === 'accepted') {
+        toast('App installed');
+      }
+      deferredPrompt = null;
+      if(banner) banner.classList.remove('show');
+    });
+  } else {
+    // iOS instructions
+    toast('On iOS: Tap Share → Add to Home Screen', 'info');
+    if(banner) banner.classList.remove('show');
+  }
+}
+
+function dismissInstall() {
+  const banner = document.getElementById('installBanner');
+  if(banner) banner.classList.remove('show');
+  localStorage.setItem('installDismissed', '1');
+}
+
+// Hide banner if already dismissed
+if(localStorage.getItem('installDismissed')) {
+  const banner = document.getElementById('installBanner');
+  if(banner) banner.style.display = 'none';
+}
+
+// App installed event
+window.addEventListener('appinstalled', () => {
+  toast('BlinkAttend installed');
+  deferredPrompt = null;
+});
+
+// Register Service Worker for offline support
+if('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    // Inline service worker via blob
+    const swCode = `
+const CACHE = 'autoattend-v1';
+self.addEventListener('install', e => {
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(['/'])));
+  self.skipWaiting();
+});
+self.addEventListener('activate', e => {
+  e.waitUntil(caches.keys().then(keys => Promise.all(
+    keys.filter(k => k !== CACHE).map(k => caches.delete(k))
+  )));
+  self.clients.claim();
+});
+self.addEventListener('fetch', e => {
+  e.respondWith(
+    caches.match(e.request).then(r => r || fetch(e.request).catch(() => r))
+  );
+});
+    `;
+    const blob = new Blob([swCode], {type: 'application/javascript'});
+    const swUrl = URL.createObjectURL(blob);
+    navigator.serviceWorker.register(swUrl).catch(() => {});
+  });
+}
+
+// ══ ATTENDANCE PAGE ══
+let currentAttStudentId = '';
+
+let stuViewSem = ''; // which semester student is viewing
+
+function openAttendancePage(){
+  currentAttStudentId = user;
+  // Init student's view sem to teacher's active sem
+  const s = students[user];
+  if(s){
+    const tid = s.registeredBy;
+    stuViewSem = getActiveSem(tid);
+  }
+  buildAttendancePage(user);
+  switchScreen('attendanceScreen');
+  switchAttTab('subjectwise', document.querySelector('#attendanceScreen .att-tab'));
+  setTimeout(()=>checkAttendanceAlert(user), 500);
+}
+
+function closeAttendancePage(){
+  switchScreen('studentScreen');
+}
+
+function switchAttTab(tab, el){
+  // update tab active state
+  document.querySelectorAll('.att-tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.att-tab-content').forEach(t=>t.classList.remove('active'));
+  if(el) el.classList.add('active');
+  const content = document.getElementById('attTab-'+tab);
+  if(content) content.classList.add('active');
+}
+
+function buildAttendancePage(id){
+  const s = students[id];
+  if(!s) return;
+  const stuTeacherId = s.registeredBy;
+
+  // ── Build semester selector bar ──
+  const semBar = document.getElementById('stuSemBar');
+  if(semBar){
+    const teacherSubjObj = subjects[stuTeacherId] || subjects['TCH001'] || {};
+    const sems = (typeof teacherSubjObj === 'object' && !Array.isArray(teacherSubjObj))
+      ? Object.keys(teacherSubjObj).sort() : [];
+    const activeSem = getActiveSem(stuTeacherId);
+    if(!stuViewSem || !sems.includes(stuViewSem)) stuViewSem = activeSem;
+
+    semBar.innerHTML = sems.length > 1 ? sems.map(sem=>
+      `<button class="chip ${sem===stuViewSem?'on':''}" onclick="stuViewSem='${sem}';buildAttendancePage('${id}');">${sem}${sem===activeSem?' (current)':''}</button>`).join('') : '';
+  }
+
+  // ── Get subjects for viewing sem ──
+  const teacherSubjObj = subjects[stuTeacherId] || subjects['TCH001'] || {};
+  let teacherSubjects = [];
+  if(typeof teacherSubjObj === 'object' && !Array.isArray(teacherSubjObj)){
+    teacherSubjects = teacherSubjObj[stuViewSem] || teacherSubjObj[getActiveSem(stuTeacherId)] || [];
+  } else if(Array.isArray(teacherSubjObj)){
+    teacherSubjects = teacherSubjObj;
+  }
+
+  // Filter attendance records for viewing semester
+  const semSubs = teacherSubjects.map(s=>s.id);
+  const recs = attendance.filter(r=>r.studentId===id && (semSubs.length===0 || semSubs.includes(r.subjectId)));
+
+  if(!teacherSubjects.length && recs.length){
+    const seen = {};
+    teacherSubjects = [];
+    recs.forEach(r=>{
+      if(r.subjectId && !seen[r.subjectId]){
+        seen[r.subjectId]=true;
+        teacherSubjects.push({id:r.subjectId, name:r.subjectName||r.subjectId, code:r.subjectCode||'', time:r.subjectTime||''});
+      }
+    });
+  }
+
+  // ── Hero section ──
+  const heroName = document.getElementById('attHeroName');
+  const heroMeta = document.getElementById('attHeroMeta');
+  if(heroName) heroName.textContent = s.name;
+  if(heroMeta) heroMeta.textContent = s.dept + ' · ' + stuViewSem;
+
+  document.getElementById('attSubCards').innerHTML = subjectRows(recs, teacherSubjects);
+  document.getElementById('attLogList').innerHTML = logRows(recs);
+  document.getElementById('attMonthlyList').innerHTML = monthRows(recs);
+  document.getElementById('attOverallWrap').innerHTML = overallBlock(recs);
+}
+
+// ══ SUBJECT MANAGEMENT (Teacher) — Semester-wise ══
+let teacherViewSem = ''; // which sem teacher is viewing in manage subjects
+
+let editingSubId = ''; // subject being edited; '' = adding a new one
+
+// "13:25" → "1:25 PM"
+function to12h(t){ const [h,m]=t.split(':').map(Number); return `${h%12||12}:${String(m).padStart(2,'0')} ${h<12?'AM':'PM'}`; }
+// "11:15 – 12:05 PM" → {start:'11:15', end:'12:05'} (24h), or null if it can't be read
+function parseClassTime(t){
+  const m=/^\s*(\d{1,2}):(\d{2})\s*(AM|PM)?\s*[–—-]\s*(\d{1,2}):(\d{2})[\s-]*(AM|PM)\s*$/i.exec(t||'');
+  if(!m) return null;
+  const mins=(h,mn,ap)=>(h%12+(ap.toUpperCase()==='PM'?12:0))*60+ +mn;
+  const end=mins(+m[4],m[5],m[6]);
+  let start=mins(+m[1],m[2],m[3]||m[6]);
+  if(!m[3]&&start>end) start-=720; // 11:15 – 12:05 PM starts in the morning
+  if(start<0||start>=end) return null;
+  const f=x=>String(Math.floor(x/60)).padStart(2,'0')+':'+String(x%60).padStart(2,'0');
+  return {start:f(start),end:f(end)};
+}
+// Hour / minute / AM-PM boxes. Value is 24h "13:25", or '' if not fully chosen.
+['subjectStart','subjectEnd'].forEach(id=>{
+  const opts=(first,list)=>`<option value="">${first}</option>`+list.map(x=>`<option>${x}</option>`).join('');
+  document.getElementById(id).innerHTML=
+    `<select aria-label="Hour">${opts('Hour',Array.from({length:12},(_,i)=>i+1))}</select><b>:</b>`+
+    `<select aria-label="Minute">${opts('Min',Array.from({length:60},(_,i)=>String(i).padStart(2,'0')))}</select>`+
+    `<select aria-label="AM or PM">${opts('AM/PM',['AM','PM'])}</select>`;
+});
+function getTimePick(id){
+  const [h,m,ap]=[...document.getElementById(id).querySelectorAll('select')].map(x=>x.value);
+  return h&&m&&ap ? String(h%12+(ap==='PM'?12:0)).padStart(2,'0')+':'+m : '';
+}
+function setTimePick(id,t){
+  const v=t?to12h(t).split(/[: ]/):['','',''];
+  document.getElementById(id).querySelectorAll('select').forEach((x,i)=>x.value=v[i]);
+}
+const WEEK=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+document.getElementById('subjectDays').innerHTML=
+  WEEK.map(d=>`<button type="button" class="act-btn" data-day="${d}" aria-pressed="false" onclick="toggleDay(this)">${d}</button>`).join('')+
+  '<button type="button" class="act-btn" onclick="setDayPick(getDayPick().length===7?[]:WEEK)">All days</button>';
+const dayBtns=()=>[...document.querySelectorAll('#subjectDays [data-day]')];
+function markDay(b,on){ b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); }
+function toggleDay(b){ markDay(b,!b.classList.contains('on')); }
+function getDayPick(){ return dayBtns().filter(b=>b.classList.contains('on')).map(b=>b.dataset.day); }
+function setDayPick(days){ dayBtns().forEach(b=>markDay(b,days.includes(b.dataset.day))); }
+// "MON, Wed,fri" → ['Mon','Wed','Fri']. No day written = every day, same as the face server.
+function parseDays(t){
+  const got=WEEK.filter(d=>new RegExp('\\b'+d,'i').test(t||''));
+  return got.length?got:WEEK;
+}
+function setSubjectForm(s){
+  const t=s&&parseClassTime(s.time);
+  editingSubId=s?s.id:'';
+  document.getElementById('subjectName').value=s?s.name:'';
+  document.getElementById('subjectCode').value=s?(s.code||''):'';
+  setDayPick(s?parseDays(s.days):[]);
+  setTimePick('subjectStart',t?t.start:'');
+  setTimePick('subjectEnd',t?t.end:'');
+  document.getElementById('addSubBtnText').textContent=s?'Save changes in':'Add to';
+  document.getElementById('subFormTitle').textContent=s?'Edit subject':'Add a subject';
+  document.getElementById('subCancelBtn').style.display=s?'inline-flex':'none';
+}
+function editSubject(subId){
+  const s=((subjects[user]||{})[teacherViewSem]||[]).find(x=>x.id===subId);
+  if(!s) return;
+  setSubjectForm(s);
+  document.getElementById('subjectName').scrollIntoView({block:'center'});
+  document.getElementById('subjectName').focus({preventScroll:true});
+}
+
+function addSubject(){
+  const name = _v('subjectName').trim();
+  const code = _v('subjectCode').trim();
+  const start = getTimePick('subjectStart'), end = getTimePick('subjectEnd');
+  const days = getDayPick().join(',');
+  if(!name){toast('Enter the subject name','err');return;}
+  if(!start||!end){toast('Choose hour, minute and AM/PM for both start and end','err');return;}
+  if(start>=end){toast('The end must be after the start. Check AM and PM.','err');return;}
+  if(!days){toast('Choose the days this class is held','err');return;}
+  const time = to12h(start)+' – '+to12h(end);
+  if(!subjects[user]) subjects[user]={};
+  if(Array.isArray(subjects[user])) subjects[user]={'Sem 1':subjects[user]};
+  const sem = teacherViewSem || getActiveSem(user);
+  if(!subjects[user][sem]) subjects[user][sem]=[];
+  const old = subjects[user][sem].find(x=>x.id===editingSubId);
+  // Same id when editing, so its attendance history stays
+  // from: the timetable counts from now on, so no auto-absent for earlier classes
+  if(old){ if(old.time!==time||old.days!==days) old.from=Date.now(); Object.assign(old,{name,code,time,days}); }
+  else subjects[user][sem].push({id:'sub_'+Date.now(),name,code,time,days,from:Date.now()});
+  save({['subjects/'+user]:subjects[user]});
+  setSubjectForm(null);
+  refreshSubjectList();
+  refreshTeacherView();
+  toast(`${name} ${old?'updated':'added to '+sem}`);
+}
+
+function deleteSubject(subId){
+  const sem=teacherViewSem||getActiveSem(user), s=((subjects[user]||{})[sem]||[]).find(x=>x.id===subId);
+  if(!s){ toast('Subject not found','err'); return; }
+  deleteTarget={type:'subject',id:subId};
+  document.getElementById('delModalType').textContent='subject';
+  document.getElementById('delModalName').textContent=s.name;
+  document.getElementById('delModalId').textContent=[s.code,sem].filter(Boolean).join(' · ');
+  document.getElementById('delModalWarning').textContent='It leaves the timetable, so no attendance is taken for it. Attendance already recorded stays in the log.';
+  document.getElementById('deleteModal').classList.add('open');
+}
+function removeSubject(subId){
+  const sem=teacherViewSem||getActiveSem(user), arr=(subjects[user]||{})[sem]||[], idx=arr.findIndex(s=>s.id===subId);
+  if(idx===-1) return;
+  const [gone]=arr.splice(idx,1);
+  if(editingSubId===subId) setSubjectForm(null);
+  save({['subjects/'+user]:subjects[user]});
+  refreshTeacherView();
+  toast(`${gone.name} deleted`);
+}
+
+function openNewSemModal(){
+  document.getElementById('newSemName').value='';
+  document.getElementById('semPreview').textContent='';
+  document.getElementById('newSemModal').classList.add('open');
+}
+
+function updateSemPreview(){
+  const name = document.getElementById('newSemName').value.trim();
+  const pr = document.getElementById('semPreview');
+  if(name) pr.textContent='"'+name+'" will be created';
+  else pr.textContent='';
+}
+
+function createNewSem(){
+  const name = document.getElementById('newSemName').value.trim();
+  if(!name){ toast('Enter a semester name','err'); return; }
+  if(/[.#$\/\[\]'"<>]/.test(name)){ toast('The semester name cannot have . # $ / [ ] or quotes','err'); return; }
+  if(!subjects[user]) subjects[user]={};
+  if(Array.isArray(subjects[user])) subjects[user]={'Sem 1':subjects[user]};
+  if(subjects[user][name]){ toast('"'+name+'" already exists!','err'); return; }
+  subjects[user][name] = [];
+  // Set as active sem
+  activeSems[user] = name;
+  save({['subjects/'+user]:subjects[user], ['activeSems/'+user]:name});
+  document.getElementById('newSemModal').classList.remove('open');
+  teacherViewSem = name;
+  refreshSubjectList();
+  refreshTeacherView();
+  toast(`${name} created and made active`);
+}
+
+function setActiveSem(tid, sem){
+  activeSems[tid] = sem;
+  save({['activeSems/'+tid]:sem});
+  if(tid===user){
+    teacherViewSem = sem;
+    refreshSubjectList();
+    refreshTeacherView();
+    toast(`${sem} is now active`);
+  }
+}
+
+function refreshSubjectList(){
+  if(!user) return;
+  if(Array.isArray(subjects[user])) subjects[user]={'Sem 1':subjects[user]};
+  const mine=subjects[user]||{}, sems=getTeacherSems(user), active=getActiveSem(user);
+  if(!teacherViewSem || !sems.includes(teacherViewSem)) teacherViewSem=active;
+  document.getElementById('semTabsBar').innerHTML=sems.map(sem=>`<button class="chip ${teacherViewSem===sem?'on':''}" onclick="teacherViewSem='${sem}';setSubjectForm(null);refreshSubjectList();">${sem}${sem===active?' (active)':''}</button>`).join('')
+    +(sems.includes(teacherViewSem)&&teacherViewSem!==active?`<button class="link" onclick="setActiveSem('${user}','${teacherViewSem}')">Make ${teacherViewSem} active</button>`:'');
+  document.getElementById('activeSemLabel').textContent=active;
+  document.getElementById('addSubBtnSem').textContent=teacherViewSem;
+  const list=mine[teacherViewSem]||[];
+  document.getElementById('teacherSubjectList').innerHTML=list.length?list.map(s=>`
+    <div class="row"><div class="grow"><div class="row-t">${s.name}</div>
+      <div class="row-s">${[s.code,classTime(s.time),s.days?(d=>d.length===7?'Every day':d.join(', '))(parseDays(s.days)):''].filter(Boolean).join(' · ')}</div>
+      ${parseClassTime(s.time)?'':'<div class="row-s" style="color:var(--danger);">Class time is not readable. Edit it to fix.</div>'}</div>
+      <div class="acts"><button class="act-btn" aria-label="Edit" title="Edit" data-subid="${s.id}" onclick="editSubject(this.dataset.subid)">${ic('edit')}</button>
+      <button class="act-btn danger" aria-label="Delete" title="Delete" data-subid="${s.id}" onclick="deleteSubject(this.dataset.subid)">${ic('trash')}</button></div></div>`).join('')
+    :empty(`No subjects in ${teacherViewSem} yet. Add one below.`);
+}
+
+// ══ FIREBASE REALTIME SYNC ══
+let fbInterval = null;
+let fbConnected = false;
+let fbLastSeen = {}; // track already-processed entries
+let fbStudentId = null; // current logged-in student id
+
+function openFbConfig(){
+  if(role!=='admin') return; // connection settings are for the admin only
+  const panel = document.getElementById('fbConfigPanel');
+  if(panel) panel.classList.add('open');
+  const saved = (localStorage.getItem('firebaseURL')||'').trim();
+  const inp = document.getElementById('fbUrlInput');
+  if(inp) inp.value = saved || FIREBASE_URL;
+  // Reset status message
+  const statusEl = document.getElementById('fbConfigStatus');
+  if(statusEl && fbConnected) statusEl.innerHTML='<span style="color:var(--g3);">Connected now</span>';
+  else if(statusEl) statusEl.innerHTML='';
+}
+
+function closeFbConfig(){
+  document.getElementById('fbConfigPanel').classList.remove('open');
+  const btn = document.getElementById('fbConnectBtn');
+  if(btn){ btn.textContent='Connect'; btn.disabled=false; }
+  document.getElementById('fbConfigStatus').innerHTML='';
+}
+
+function saveFbConfig(){
+  const url = document.getElementById('fbUrlInput').value.trim().replace(/\/+$/,'');
+  const statusEl = document.getElementById('fbConfigStatus');
+  const btn = document.getElementById('fbConnectBtn');
+  if(!url){ statusEl.innerHTML='<span style="color:var(--danger);">Enter the database URL</span>'; return; }
+
+  // Show loading state
+  btn.textContent = 'Connecting…';
+  btn.disabled = true;
+  statusEl.innerHTML='<span style="color:var(--warn);">Connecting…</span>';
+
+  // Save and connect directly — no pre-test (CORS issues with test)
+  localStorage.setItem('firebaseURL', url);
+  startFirebaseListener(url);
+  statusEl.innerHTML='<span style="color:var(--g3);">Saved. Connecting…</span>';
+  btn.textContent = 'Connecting…';
+  setTimeout(()=>{
+    closeFbConfig();
+  }, 800);
+}
+
+let _sdkPromise = null; // shared: app script alone is not enough, database script must load too
+function loadFirebaseSDK(){
+  if(!cloudSet()) return Promise.reject(new Error('FIREBASE_URL is not set'));
+  if(typeof firebase !== 'undefined' && typeof firebase.database === 'function') return Promise.resolve();
+  if(_sdkPromise) return _sdkPromise;
+  const load = src=>new Promise((resolve, reject)=>{
+    const el = document.createElement('script');
+    el.src = 'https://www.gstatic.com/firebasejs/9.23.0/' + src;
+    el.onload = resolve;
+    el.onerror = ()=> reject(new Error(src + ' failed'));
+    document.head.appendChild(el);
+  });
+  _sdkPromise = load('firebase-app-compat.js').then(()=>load('firebase-database-compat.js'));
+  _sdkPromise.catch(()=>{ _sdkPromise = null; }); // allow a retry
+  return _sdkPromise;
+}
+
+function startFirebaseListener(baseUrl){
+  const url = (baseUrl || localStorage.getItem('firebaseURL') || '').replace(/\/+$/,'').trim();
+  if(!url || url.length < 10){ setFbStatus('disconnected','Offline'); return; }
+
+  setFbStatus('connecting','Connecting…');
+
+  loadFirebaseSDK()
+  .then(()=>{
+    const db = getDb();
+
+    // Remove old listener
+    if(window._fbRef) window._fbRef.off();
+    const attRef = db.ref('attendance');
+    window._fbRef = attRef;
+
+    // Real-time listener — ESP32 attendance node
+    attRef.on('value', (snapshot)=>{
+      setFbStatus('connected','Live');
+      const data = snapshot.val();
+      if(!data) return;
+      processFbData(data);
+    }, (err)=>{
+      setFbStatus('disconnected','Offline');
+      console.warn('Firebase listener error:', err.message);
+    });
+
+    // Also listen to /appdata/attendance — face recognition updates
+    if(window._fbAppRef) window._fbAppRef.off();
+    const appAttRef = db.ref('appdata/attendance');
+    window._fbAppRef = appAttRef;
+
+    if(window._fbFaceRef) window._fbFaceRef.off();
+    window._fbFaceRef = db.ref('appdata/faceStatus');
+    window._fbFaceRef.on('value', snap=>{ faceStatus = snap.val()||{}; paintFaceStatus(); }, ()=>{});
+
+    if(window._fbLeaveRef) window._fbLeaveRef.off();
+    window._fbLeaveRef = db.ref('appdata/leaves');
+    window._fbLeaveRef.on('value', snap=>{
+      leaves = snap.val()||{};
+      attendance = attendance.filter(r=>!isLeaveAbsent(r));
+      save();
+      showNewData();
+    }, ()=>{});
+
+    let firstLoad = true; // old records shouldn't pop up as new scans
+
+    appAttRef.on('value', (snapshot)=>{
+      const data = snapshot.val();
+      if(!data) return;
+      const before = new Set(attendance.map(recKeyOf));
+      const merged = mergeAttendance(data);
+      merged.forEach(r=>{
+        if(r.name) r.name = r.name.replace(/\.(jpg|jpeg|png)$/i,'').trim();
+        if(!firstLoad && !before.has(recKeyOf(r)) && /^face.?recognition$/i.test(r.source||'')){
+          showScanToast(r.name, r.status, r.subjectName);
+        }
+      });
+      firstLoad = false;
+
+      if(JSON.stringify(merged) !== JSON.stringify(attendance)){
+        attendance = merged;
+        localStorage.setItem('attendance', JSON.stringify(attendance));
+        showNewData();
+      }
+    }, ()=>{});
+  })
+  .catch(err=>{
+    setFbStatus('disconnected','Offline');
+    console.warn('Firebase load error:', err.message);
+  });
+}
+
+function showNewData(){
+  refreshAdminView();
+  if(role==='teacher') refreshTeacherView();
+  if(role==='student' && user){
+    loadStuSubjectCards(user); // refresh subject % cards on home
+    if(document.getElementById('attendanceScreen').classList.contains('active')) buildAttendancePage(user);
+  }
+}
+
+function processFbData(data) {
+  if(!data) return;
+  Object.entries(data).forEach(([fbStudId, rec])=>{
+    if(!rec || typeof rec !== 'object') return;
+    // The face server already saves these in appdata/attendance; adding again = double count
+    if(/face.?recognition/i.test(rec.source||'')) return;
+
+    // Match Firebase studentId to app studentId
+    let appStudId = null;
+    if(students[fbStudId]){
+      appStudId = fbStudId;
+    } else {
+      const fbName = (rec.name||'').toLowerCase().trim();
+      if(!fbName) return; // '' would match the first student
+      appStudId = Object.keys(students).find(k=>
+        students[k].name.toLowerCase().trim() === fbName
+      );
+    }
+    if(!appStudId) return;
+
+    // Fix name — remove .jpg extension if present
+    if(rec.name && rec.name.endsWith('.jpg')) rec.name = rec.name.replace(/\.jpg$/i,'').trim();
+    if(rec.name && rec.name.endsWith('.jpeg')) rec.name = rec.name.replace(/\.jpeg$/i,'').trim();
+
+    const recDay = (recDate(rec.timestamp)||new Date()).toDateString();
+    const recKey = fbStudId+'_'+(rec.period||'')+'_'+(rec.status||'')+'_'+recDay;
+    if(fbLastSeen[recKey]) return;
+    fbLastSeen[recKey] = true;
+
+    const alreadyMarked = attendance.find(a=>a.fbKey===recKey);
+    if(alreadyMarked) return;
+
+    const status = rec.status==='Present'?'Present':'Absent';
+    // Match Firebase period → correct subject using TEACHER'S subjects list
+    const fbPeriod = (rec.period||'').toLowerCase();
+    const fbTime   = (rec.time||'').trim();
+    const fbTimestamp = rec.timestamp || '';
+
+    // Get this student's teacher subjects
+    const stuObj = students[appStudId];
+    const stuTeacherId = stuObj ? stuObj.registeredBy : null;
+    // Use active semester subjects for matching
+    const ownSubs = getActiveSubs(stuTeacherId);
+    const allSubs = ownSubs.length ? ownSubs : getActiveSubs('TCH001');
+
+    let matchedSub = null;
+
+    // Helper: convert "3:40 PM" or "15:40" to 24h minutes
+    function timeToMins(t){
+      if(!t) return -1;
+      const clean = t.replace(/\s+/g,'').toUpperCase();
+      const m = clean.match(/(\d{1,2}):(\d{2})(AM|PM)?/);
+      if(!m) return -1;
+      let h = parseInt(m[1]), min = parseInt(m[2]);
+      const ampm = m[3];
+      if(ampm==='PM' && h!==12) h+=12;
+      if(ampm==='AM' && h===12) h=0;
+      return h*60+min;
+    }
+
+    // Helper: parse subject time range like "11:15 – 12:05 PM" → {start, end} in minutes
+    function subTimeRange(subTime){
+      if(!subTime) return null;
+      const parts = subTime.split(/[–—-]/);
+      if(parts.length < 2) return null;
+      const isPM = subTime.toUpperCase().includes('PM');
+      const isAM = subTime.toUpperCase().includes('AM');
+      let start = timeToMins(parts[0].trim() + (isAM&&!parts[0].includes('AM')?' AM':isPM&&!parts[0].includes('PM')?' PM':''));
+      let end   = timeToMins(parts[1].trim());
+      if(end < 0 && isPM) end = timeToMins(parts[1].trim()+' PM');
+      if(start > 0 && end > 0 && start > end) start -= 12*60; // AM start with PM end
+      return (start > 0 && end > 0) ? {start, end} : null;
+    }
+
+    // Method 1: TIME MATCH — Firebase "time" field vs subject time range
+    if(fbTime){
+      const fbMins = timeToMins(fbTime);
+      if(fbMins > 0){
+        matchedSub = allSubs.find(sub=>{
+          const range = subTimeRange(sub.time);
+          if(!range) return false;
+          // Firebase time must fall within subject time window (±10 min buffer)
+          return fbMins >= (range.start - 10) && fbMins <= (range.end + 10);
+        });
+      }
+    }
+
+    // Method 2: TIMESTAMP TIME MATCH — extract time from Firebase timestamp
+    if(!matchedSub && fbTimestamp){
+      const tsMatch = fbTimestamp.match(/(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(AM|PM)/i);
+      if(tsMatch){
+        let h = parseInt(tsMatch[1]);
+        const min = parseInt(tsMatch[2]);
+        const ampm = tsMatch[4].toUpperCase();
+        if(ampm==='PM' && h!==12) h+=12;
+        if(ampm==='AM' && h===12) h=0;
+        const tsMins = h*60+min;
+        matchedSub = allSubs.find(sub=>{
+          const range = subTimeRange(sub.time);
+          if(!range) return false;
+          return tsMins >= (range.start - 10) && tsMins <= (range.end + 10);
+        });
+      }
+    }
+
+    // Method 3: PERIOD NUMBER → index in teacher's subjects list
+    if(!matchedSub){
+      const periodNumMatch = fbPeriod.match(/period\s*(\d+)/i);
+      if(periodNumMatch){
+        const pNum = parseInt(periodNumMatch[1]);
+        if(pNum >= 1 && pNum <= allSubs.length){
+          matchedSub = allSubs[pNum - 1];
+        }
+      }
+    }
+
+    // Method 4: Keyword match in subject name/code
+    if(!matchedSub && fbPeriod){
+      matchedSub = allSubs.find(sub=>
+        (sub.name||'').toLowerCase().includes(fbPeriod) ||
+        (sub.code||'').toLowerCase().includes(fbPeriod)
+      );
+    }
+
+    const record = {
+      timestamp: rec.timestamp || nowStamp(),
+      studentId: appStudId,
+      name: students[appStudId].name,
+      status: status,
+      markedBy: rec.source || 'ESP32',
+      subjectId:   matchedSub ? matchedSub.id   : ('fb_'+fbPeriod.replace(/\s/g,'_')),
+      subjectName: matchedSub ? matchedSub.name  : (rec.period || 'Face Recognition'),
+      subjectCode: matchedSub ? matchedSub.code  : '',
+      subjectTime: matchedSub ? matchedSub.time  : fbTime,
+      fbKey: recKey,
+      source: 'firebase'
+    };
+    if(attendance.some(a=>recKeyOf(a)===recKeyOf(record))) return;
+    upsertAttendance(record);
+    showScanToast(students[appStudId].name, status, rec.period);
+
+    if(role==='student' && user===appStudId){
+      // Update subject cards on student home page
+      loadStuSubjectCards(appStudId);
+      if(document.getElementById('attendanceScreen').classList.contains('active')){
+        buildAttendancePage(appStudId);
+      }
+      // Check if new record causes a low attendance alert
+      checkFbAttAlert(appStudId, record);
+    }
+    refreshAdminView();
+    if(role==='teacher') refreshTeacherView();
+  });
+}
+
+function setFbStatus(state, text){
+  fbConnected = (state==='connected');
+  document.querySelectorAll('.fb-status').forEach(b=>b.className='fb-status '+state);
+  document.querySelectorAll('.fb-text').forEach(t=>t.textContent=text);
+}
+
+function showScanToast(name, status, period){
+  const toast = document.getElementById('fbScanToast');
+  const msg = document.getElementById('fbScanMsg');
+  const icon = document.getElementById('fbScanIcon');
+  if(!toast||!msg) return;
+  icon.innerHTML = statusPill(status);
+  msg.textContent = name + (period?', '+period:'');
+  toast.classList.add('show');
+  setTimeout(()=>toast.classList.remove('show'), 3500);
+}
+
+function initFirebase(){
+  startFirebaseListener(getFbBase());
+}
+
+function stopFirebase(){
+  if(window._fbRef){ window._fbRef.off(); window._fbRef=null; }
+  if(window._fbAppRef){ window._fbAppRef.off(); window._fbAppRef=null; }
+  if(window._fbFaceRef){ window._fbFaceRef.off(); window._fbFaceRef=null; }
+  setFbStatus('disconnected','Offline');
+}
+
+// ══ ATTENDANCE ALERT ══
+function checkAttendanceAlert(studentId){
+  const recs=attendance.filter(r=>r.studentId===studentId), tid=(students[studentId]||{}).registeredBy;
+  let subs=getActiveSubs(tid);
+  if(!subs.length) subs=getActiveSubs('TCH001');
+  const low=subs.map(sub=>({sub,s:stats(recs.filter(r=>r.subjectId===sub.id))})).filter(x=>x.s.need);
+  if(!low.length) return;
+  document.getElementById('attAlertMsg').textContent=`${plural(low.length,'subject is','subjects are')} below 75%. You need at least 75% to write the exams.`;
+  document.getElementById('attAlertSubjects').innerHTML=lowSubjectRows(low);
+  document.getElementById('attAlertModal').classList.add('open');
+}
+
+function closeAttAlert(){
+  document.getElementById('attAlertModal').classList.remove('open');
+}
+
+// ── Alert when new Firebase scan causes attendance to drop below 75% ──
+function checkFbAttAlert(studentId, newRecord){
+  if(!newRecord || newRecord.status==='Present') return; // only check on absent
+  const sub = newRecord.subjectId ?
+    Object.values(subjects).flatMap(t=>Array.isArray(t)?t:Object.values(t).flat()).find(s=>s.id===newRecord.subjectId) : null;
+  if(!sub) return;
+  const s=stats(attendance.filter(r=>r.studentId===studentId && r.subjectId===sub.id));
+  if(!s.need || s.total<2) return;
+  document.getElementById('attAlertMsg').textContent='You were just marked absent, and this subject is below 75%.';
+  document.getElementById('attAlertSubjects').innerHTML=lowSubjectRows([{sub,s}]);
+  document.getElementById('attAlertModal').classList.add('open');
+}
+
+// ══ TIMETABLE IMAGE CROP ══
+let ttCs = {scale:1,cx:0,cy:0,cw:200,ch:120,dragging:false,resizing:null,
+  dsx:0,dsy:0,ocx:0,ocy:0,ocw:0,och:0,cW:0,cH:0,ox:0,oy:0};
+
+function openTtCropModal(input){
+  const file = input.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e){
+    const src = e.target.result;
+    const modal = document.getElementById('ttCropModal');
+    modal.classList.add('open');
+    const img = document.getElementById('ttCropImg');
+    img.src = src;
+    img.onload = ()=>{
+      const c = document.getElementById('ttCropContainer');
+      const cW = c.clientWidth, cH = c.clientHeight;
+      ttCs.cW = cW; ttCs.cH = cH;
+      const sx = cW/img.naturalWidth, sy = cH/img.naturalHeight;
+      ttCs.scale = Math.min(sx, sy);
+      const dW = img.naturalWidth*ttCs.scale, dH = img.naturalHeight*ttCs.scale;
+      ttCs.ox = (cW-dW)/2; ttCs.oy = (cH-dH)/2;
+      const w = document.getElementById('ttCropImgWrap');
+      w.style.left = ttCs.ox+'px'; w.style.top = ttCs.oy+'px';
+      w.style.transform = 'scale('+ttCs.scale+')';
+      img.style.width = img.naturalWidth+'px'; img.style.height = img.naturalHeight+'px';
+      // Default crop box = full image
+      ttCs.cx = ttCs.ox; ttCs.cy = ttCs.oy;
+      ttCs.cw = dW; ttCs.ch = dH;
+      drawTtBox();
+    };
+  };
+  reader.readAsDataURL(file);
+  // reset input so same file can be re-selected
+  input.value='';
+}
+
+function drawTtBox(){
+  const b = document.getElementById('ttCropBox');
+  b.style.left=ttCs.cx+'px'; b.style.top=ttCs.cy+'px';
+  b.style.width=ttCs.cw+'px'; b.style.height=ttCs.ch+'px';
+}
+
+const ttCropBox = document.getElementById('ttCropBox');
+ttCropBox.addEventListener('mousedown', ttStartD);
+ttCropBox.addEventListener('touchstart', ttStartD, {passive:false});
+
+function ttStartD(e){
+  e.preventDefault();
+  const p = e.touches?e.touches[0]:e;
+  const h = e.target.dataset.handle;
+  h ? ttCs.resizing=h : ttCs.dragging=true;
+  ttCs.dsx=p.clientX; ttCs.dsy=p.clientY;
+  ttCs.ocx=ttCs.cx; ttCs.ocy=ttCs.cy;
+  ttCs.ocw=ttCs.cw; ttCs.och=ttCs.ch;
+}
+
+document.addEventListener('mousemove', ttDoD);
+document.addEventListener('touchmove', ttDoD, {passive:false});
+document.addEventListener('mouseup', ttEndD);
+document.addEventListener('touchend', ttEndD);
+
+function ttDoD(e){
+  if(!ttCs.dragging && !ttCs.resizing) return;
+  e.preventDefault();
+  const p = e.touches?e.touches[0]:e;
+  const dx = p.clientX-ttCs.dsx, dy = p.clientY-ttCs.dsy;
+  const cW=ttCs.cW, cH=ttCs.cH;
+  if(ttCs.dragging){
+    ttCs.cx = Math.max(0, Math.min(cW-ttCs.cw, ttCs.ocx+dx));
+    ttCs.cy = Math.max(0, Math.min(cH-ttCs.ch, ttCs.ocy+dy));
+  } else {
+    const h=ttCs.resizing;
+    let nx=ttCs.ocx,ny=ttCs.ocy,nw=ttCs.ocw,nh=ttCs.och;
+    const M=60;
+    if(h==='br'){nw=Math.max(M,ttCs.ocw+dx); nh=Math.max(M,ttCs.och+dy);}
+    if(h==='bl'){nw=Math.max(M,ttCs.ocw-dx); nh=Math.max(M,ttCs.och+dy); nx=ttCs.ocx+ttCs.ocw-nw;}
+    if(h==='tr'){nw=Math.max(M,ttCs.ocw+dx); nh=Math.max(M,ttCs.och-dy); ny=ttCs.ocy+ttCs.och-nh;}
+    if(h==='tl'){nw=Math.max(M,ttCs.ocw-dx); nh=Math.max(M,ttCs.och-dy); nx=ttCs.ocx+ttCs.ocw-nw; ny=ttCs.ocy+ttCs.och-nh;}
+    nx=Math.max(0,nx); ny=Math.max(0,ny);
+    nw=Math.min(nw,cW-nx); nh=Math.min(nh,cH-ny);
+    ttCs.cx=nx; ttCs.cy=ny; ttCs.cw=nw; ttCs.ch=nh;
+  }
+  drawTtBox();
+}
+
+function ttEndD(){ ttCs.dragging=false; ttCs.resizing=null; }
+
+function applyTtCrop(){
+  const img = document.getElementById('ttCropImg');
+  const canvas = document.createElement('canvas');
+  // High quality output — scale 2x
+  const k = Math.min(1.5, 1600/(Math.max(ttCs.cw,ttCs.ch)/ttCs.scale)); // max 1600px, fits browser storage
+  const outW = Math.round(ttCs.cw/ttCs.scale*k);
+  const outH = Math.round(ttCs.ch/ttCs.scale*k);
+  canvas.width = outW; canvas.height = outH;
+  const ctx = canvas.getContext('2d');
+  ctx.drawImage(img,
+    (ttCs.cx-ttCs.ox)/ttCs.scale, (ttCs.cy-ttCs.oy)/ttCs.scale,
+    ttCs.cw/ttCs.scale, ttCs.ch/ttCs.scale,
+    0, 0, outW, outH
+  );
+  const b64 = canvas.toDataURL('image/jpeg', .92);
+  try{ localStorage.setItem('timetableImage', b64); }catch(e){ console.warn('Browser storage full'); }
+  // Save to Firebase so students on any device can see
+  saveTimetableToFirebase(b64);
+  closeTtCropModal();
+  refreshTimetableUploadUI();
+  const status = document.getElementById('ttUploadStatus');
+  if(status) status.innerHTML='<span style="color:var(--g3);">Timetable saved</span>';
+  toast('Timetable saved');
+}
+
+function closeTtCropModal(){
+  document.getElementById('ttCropModal').classList.remove('open');
+}
+
+function removeTimetableImage(){
+  if(!confirm('Remove the timetable picture for all students?')) return;
+  localStorage.removeItem('timetableImage');
+  saveTimetableToFirebase(null);
+  refreshTimetableUploadUI();
+  toast('Timetable picture removed');
+}
+
+function refreshTimetableUploadUI(){
+  const img = localStorage.getItem('timetableImage');
+  document.getElementById('ttUploadPreview').innerHTML = img ? '<img src="'+img+'" alt="Class timetable"/>'
+    : ic('calendar')+'<b>Upload a picture</b>JPG or PNG. You can crop it next.';
+  document.getElementById('ttRemoveBtn').style.display = img?'inline-flex':'none';
+  if(!img) document.getElementById('ttUploadStatus').innerHTML='';
+}
+
+function openTimetablePage(){
+  switchScreen('timetableScreen');
+  const wrap = document.getElementById('ttImageWrap');
+  const noImg = document.getElementById('ttNoImage');
+
+  // Show loading
+  wrap.innerHTML='<div class="empty">Loading…</div>';
+  wrap.style.display='block';
+  noImg.style.display='none';
+
+  // Try localStorage first (fast)
+  const localImg = localStorage.getItem('timetableImage');
+  if(localImg){
+    wrap.innerHTML='<img src="'+localImg+'" alt="Class timetable" style="width:100%;border-radius:8px;display:block;"/>';
+  } // shown at once, then refreshed from Firebase below
+
+  // Load from Firebase
+  loadFirebaseSDK().then(()=>{
+    const db = getDb();
+    db.ref('appdata/timetableImage').once('value').then(snap=>{
+      const img = snap.val();
+      if(img){
+        try{ localStorage.setItem('timetableImage', img); }catch(e){}
+        wrap.innerHTML='<img src="'+img+'" alt="Class timetable" style="width:100%;border-radius:8px;display:block;"/>';
+        wrap.style.display='block';
+        noImg.style.display='none';
+      } else {
+        localStorage.removeItem('timetableImage');
+        wrap.style.display='none';
+        noImg.style.display='block';
+      }
+    }).catch(()=>{
+      if(localImg) return;
+      wrap.style.display='none';
+      noImg.style.display='block';
+    });
+  }).catch(()=>{
+    if(localImg) return;
+    wrap.style.display='none';
+    noImg.style.display='block';
+  });
+}
+
+function closeTimetablePage(){
+  switchScreen('studentScreen');
+}
+
+// ══ ADMIN STUDENT ATTENDANCE PAGE ══
+let adminAttCurrentStu = null;
+
+function openAdminStuAtt(sid){
+  const s = students[sid];
+  if(!s) return;
+  adminAttCurrentStu = sid;
+
+  // Set photo + name in hero
+  const ph = document.getElementById('adminStuAttPhoto');
+  if(s.photo){ ph.innerHTML=`<img src="${s.photo}" style="width:100%;height:100%;object-fit:cover;">`; }
+  else{ ph.textContent=s.name[0]; ph.style.fontSize='1.4rem'; }
+
+  document.getElementById('adminStuAttName').textContent = s.name;
+  document.getElementById('adminStuAttMeta').textContent = sid + ' · ' + s.dept;
+
+  // Build all tabs
+  buildAdminAttPage(sid);
+
+  // Switch to screen
+  switchScreen('adminStuAttScreen');
+  switchAdminAttTab('subjectwise', document.querySelector('#adminStuAttScreen .att-tab'));
+}
+
+function closeAdminStuAtt(){
+  switchScreen('adminScreen');
+  adminAttCurrentStu = null;
+}
+
+function switchAdminAttTab(tabName, el){
+  document.querySelectorAll('#adminStuAttScreen .att-tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('#adminStuAttScreen .att-tab-content').forEach(t=>t.classList.remove('active'));
+  if(el) el.classList.add('active');
+  const content = document.getElementById('adminAttTab-'+tabName);
+  if(content) content.classList.add('active');
+}
+
+function buildAdminAttPage(sid){
+  const s = students[sid];
+  if(!s) return;
+  const recs = attendance.filter(r=>r.studentId===sid);
+  let subsList = getActiveSubs(s.registeredBy);
+  if(!subsList.length) subsList = getActiveSubs('TCH001');
+  subsList = [...subsList];
+  // plus anything attended that is not in the active semester
+  recs.forEach(r=>{
+    if(r.subjectId && !subsList.some(x=>x.id===r.subjectId))
+      subsList.push({id:r.subjectId,name:r.subjectName||r.subjectId,code:r.subjectCode||'',time:r.subjectTime||''});
+  });
+  document.getElementById('adminAttSubCards').innerHTML=subjectRows(recs,subsList);
+  document.getElementById('adminAttLogList').innerHTML=logRows(recs);
+  document.getElementById('adminAttMonthlyList').innerHTML=monthRows(recs);
+  document.getElementById('adminAttOverallWrap').innerHTML=overallBlock(recs);
+}
+
+function saveTimetableToFirebase(imgData){
+  loadFirebaseSDK().then(()=>{
+    const db = getDb();
+    db.ref('appdata/timetableImage').set(imgData || null).then(()=>{
+      console.log('✅ Timetable synced to Firebase');
+    }).catch(e=>console.warn('Timetable Firebase sync failed:', e));
+  }).catch(()=>{});
+}
+
+// ══ SMS API KEY MANAGEMENT ══
+function saveSmsApiKey(){
+  const key = document.getElementById('smsApiKeyInput').value.trim();
+  const status = document.getElementById('smsKeyStatus');
+  const badge = document.getElementById('smsStatusBadge');
+  if(!key){
+    localStorage.removeItem('fast2sms_key');
+    status.innerHTML='<span style="color:var(--warn);">Key removed. Demo mode is on.</span>';
+    badge.textContent='Demo mode';badge.className='pill warn';
+    return;
+  }
+  localStorage.setItem('fast2sms_key', key);
+  status.innerHTML='<span style="color:var(--g3);">Key saved. Real SMS will be sent.</span>';
+  badge.textContent='SMS on';badge.className='pill safe';
+  toast('SMS key saved');
+}
+
+function testSmsKey(){
+  const key = localStorage.getItem('fast2sms_key')||document.getElementById('smsApiKeyInput').value.trim();
+  const status = document.getElementById('smsKeyStatus');
+  if(!key){status.innerHTML='<span style="color:var(--danger);">Enter a key first.</span>';return;}
+  status.innerHTML='<span style="color:var(--text2);">Testing…</span>';
+  fetch('https://www.fast2sms.com/dev/wallet?authorization='+key,{method:'GET'})
+  .then(r=>r.json())
+  .then(d=>{
+    if(d.return===true){
+      status.innerHTML='<span style="color:var(--g3);">Key works. Wallet balance: ₹'+d.wallet+'</span>';
+    } else {
+      status.innerHTML='<span style="color:var(--danger);">Key not accepted: '+(d.message||'Check key')+'</span>';
+    }
+  })
+  .catch(()=>{
+    status.innerHTML='<span style="color:var(--warn);">Could not test from this page. The key may still be valid.</span>';
+  });
+}
+
+function loadSmsKeyStatus(){
+  const key = localStorage.getItem('fast2sms_key')||'';
+  const input = document.getElementById('smsApiKeyInput');
+  const badge = document.getElementById('smsStatusBadge');
+  const status = document.getElementById('smsKeyStatus');
+  if(key && input){
+    input.value = key;
+    if(badge){badge.textContent='SMS on';badge.className='pill safe';}
+    if(status){status.innerHTML='<span style="color:var(--g3);">A key is saved in this browser.</span>';}
+  }
+}
+
+// ══ UTIL ══
+// < > " are dropped so a typed name can't break (or inject into) the page
+function _v(id){const v=document.getElementById(id)?.value||'';return /pass/i.test(id)?v:v.replace(/[<>"]/g,'');}
+
+// Esc closes the open window
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Escape') return;
+  const m=[...document.querySelectorAll('.modal-overlay.open,.tpanel-overlay.open,.fb-config-panel.open')].sort((a,b)=>getComputedStyle(b).zIndex-getComputedStyle(a).zIndex)[0];
+  if(m){ m.click(); m.classList.remove('open'); }
+});
+// close modals on overlay click
+document.getElementById('deleteModal').addEventListener('click',function(e){if(e.target===this)closeDeleteModal();});
+document.getElementById('otpModal').addEventListener('click',function(e){if(e.target===this)closeOtpModal();});
+['editStudentModal','editTeacherModal'].forEach(id=>{
+  document.getElementById(id).addEventListener('click',function(e){if(e.target===this)this.classList.remove('open');});
+});
+document.getElementById('faceModal').addEventListener('click',function(e){if(e.target===this)closeFaceModal();});
+document.getElementById('cropModal').addEventListener('click',function(e){if(e.target===this)closeCropModal();});
+document.getElementById('newSemModal').addEventListener('click',function(e){if(e.target===this)document.getElementById('newSemModal').classList.remove('open');});
+
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&document.getElementById('loginScreen').classList.contains('active')&&!document.getElementById('loginBtn').disabled)doLogin();});
+// Init Firebase on load
+initFirebase();
+// Close fb config on outside click
+document.getElementById('fbConfigPanel').addEventListener('click',function(e){if(e.target===this)closeFbConfig();});
+</script>
+</body>
+</html>

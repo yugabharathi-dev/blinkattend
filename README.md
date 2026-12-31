@@ -5,13 +5,13 @@
 Press a button, look at the camera, blink. The attendance appears on the web
 dashboard right away. Holding up a photo does not work, because a photo cannot blink.
 
-### ▶ [Open the live demo](https://bharathi-stck.github.io/blinkattend/)
+### ▶ [Open the live demo](https://yugabharathi-dev.github.io/blinkattend/)
 
 The demo shows the dashboard with sample data. The camera part runs on your own computer.
 
-### 🎬 [Watch the full video (2 minutes, with sound)](https://bharathi-stck.github.io/blinkattend/docs/demo.mp4)
+### 🎬 [Watch the full video (2 minutes, with sound)](https://yugabharathi-dev.github.io/blinkattend/docs/demo.mp4)
 
-[![Demo video: from starting the server to the student's phone](docs/demo-cover.jpg)](https://bharathi-stck.github.io/blinkattend/docs/demo.mp4)
+[![Demo video: from starting the server to the student's phone](docs/demo-cover.jpg)](https://yugabharathi-dev.github.io/blinkattend/docs/demo.mp4)
 
 The 3D and camera scenes are animations. The teacher and student screens are the real app with sample data.
 
@@ -122,7 +122,7 @@ flowchart LR
 
 No Firebase, Python or ESP32 needed.
 
-1. Open the [live demo](https://bharathi-stck.github.io/blinkattend/), or download this project
+1. Open the [live demo](https://yugabharathi-dev.github.io/blinkattend/), or download this project
    (**Code → Download ZIP**) and open `index.html`.
 2. Press **Student demo**, **Teacher demo** or **Admin demo**, or sign in yourself:
 
@@ -154,7 +154,7 @@ free [Wokwi](https://wokwi.com) account or a real ESP32.
 ### Step 1: Download the project
 
 ```
-git clone https://github.com/bharathi-stck/blinkattend.git
+git clone https://github.com/yugabharathi-dev/blinkattend.git
 cd blinkattend
 ```
 
